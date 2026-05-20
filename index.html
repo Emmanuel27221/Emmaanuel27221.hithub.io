@@ -1,0 +1,246 @@
+Perfecto. Ya configuré el botón para que redirija exactamente a `INDICE.html` en la misma carpeta. Aquí tienes el código completo listo para funcionar.
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Banco Geotécnico Yucatán | Portada</title>
+    <style>
+        /* RESET */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, 'Helvetica Neue', sans-serif;
+            background: #0a1f2e;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        /* PORTADA PRINCIPAL - NUEVO FONDO MODERNO + GEOMETRÍA SUTIL */
+        .portada-completa {
+            min-height: 100vh;
+            width: 100%;
+            background: linear-gradient(135deg, #0b2b3b 0%, #103f55 50%, #0a2c3a 100%);
+            /* Fondo con patrón de puntos sutiles y ondas geológicas abstractas */
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            isolation: isolate;
+        }
+
+        /* Patrón de fondo elegante (curvas y líneas geotécnicas) */
+        .portada-completa::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" opacity="0.1"><path fill="none" stroke="%2380c4e8" stroke-width="1.2" d="M0 400 L300 380 L600 430 L900 390 L1200 410" /><path fill="none" stroke="%2360b0d4" stroke-width="1" d="M0 500 L250 480 L550 520 L850 490 L1200 510" /><circle cx="200" cy="650" r="25" stroke="%234a9fc4" stroke-width="0.8" fill="none"/><circle cx="850" cy="150" r="40" stroke="%233d8fb3" stroke-width="0.6" fill="none"/><path d="M0 700 L150 680 L320 710 L500 690 L680 720 L860 700 L1050 730 L1200 710" stroke="%2370b8da" fill="none" stroke-width="1"/><path d="M100 200 L250 180 L400 220 L550 190 L700 230 L850 200 L1000 240 L1150 210" stroke="%235faad0" fill="none" stroke-width="0.9"/></svg>');
+            background-repeat: repeat;
+            background-size: 400px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Degradado radial sobre el fondo para destacar el centro */
+        .portada-completa::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 45%, rgba(16, 63, 85, 0.4) 0%, rgba(6, 28, 38, 0.65) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Caja de contenido principal (orden jerárquico mejorado) */
+        .contenido-portada {
+            max-width: 900px;
+            position: relative;
+            z-index: 10;
+            animation: fadeInUp 0.9s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            backdrop-filter: blur(3px);
+            padding: 1rem;
+        }
+
+        /* Título principal con tipografía más limpia */
+        .titulo-principal {
+            font-size: 3.6rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #FEFEFE 0%, #C8EDFF 45%, #92D0F5 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        /* Línea divisoria decorativa con estilo */
+        .linea-decorativa {
+            width: 90px;
+            height: 4px;
+            background: linear-gradient(90deg, #2aa9e0, #ffcd7e);
+            margin: 0.8rem auto 1.2rem auto;
+            border-radius: 4px;
+        }
+
+        /* Subtítulo más ordenado, menos densidad */
+        .subtitulo {
+            font-size: 1.25rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.92);
+            max-width: 650px;
+            margin: 0 auto 2rem auto;
+            letter-spacing: 0.2px;
+            line-height: 1.5;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(4px);
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            display: inline-block;
+        }
+
+        /* Grupo del botón (ordenado visualmente) */
+        .accion-portada {
+            margin-top: 0.8rem;
+        }
+
+        /* BOTÓN ÍNDICE: moderno, grande, fluido */
+        .btn-indice {
+            background: #2aa9e0;
+            border: none;
+            padding: 1rem 2.8rem;
+            border-radius: 80px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0a1c2c;
+            cursor: pointer;
+            box-shadow: 0 15px 28px -10px rgba(0, 0, 0, 0.4);
+            transition: 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            backdrop-filter: blur(2px);
+        }
+
+        .btn-indice:hover {
+            background: #ffcd7e;
+            color: #08212e;
+            transform: translateY(-5px);
+            box-shadow: 0 22px 32px -12px rgba(0, 0, 0, 0.45);
+        }
+
+        .btn-indice::after {
+            content: "→";
+            font-size: 1.3rem;
+            transition: transform 0.2s;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .btn-indice:hover::after {
+            transform: translateX(5px);
+        }
+
+        /* Texto pequeño decorativo (opcional, sin info relevante, solo estilo) */
+        .nota-portada {
+            margin-top: 2.8rem;
+            font-size: 0.75rem;
+            color: rgba(255,255,240,0.5);
+            letter-spacing: 1px;
+            font-weight: 300;
+        }
+
+        /* Animación de entrada fluida */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(35px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 750px) {
+            .titulo-principal {
+                font-size: 2.4rem;
+            }
+            .subtitulo {
+                font-size: 1rem;
+                padding: 0.4rem 1rem;
+            }
+            .btn-indice {
+                padding: 0.75rem 2rem;
+                font-size: 1rem;
+                gap: 8px;
+            }
+            .btn-indice::after {
+                font-size: 1.1rem;
+            }
+            .linea-decorativa {
+                width: 65px;
+                height: 3px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .titulo-principal {
+                font-size: 1.9rem;
+            }
+            .subtitulo {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PORTADA PURA Y ORDENADA: fondo renovado + texto limpio + botón para índice -->
+    <div class="portada-completa">
+        <div class="contenido-portada">
+            <h1 class="titulo-principal">Banco Digital de Información Geotécnica</h1>
+            <div class="linea-decorativa"></div>
+            <div class="subtitulo">
+                Yucatán · Datos abiertos del subsuelo kárstico
+            </div>
+            <div class="accion-portada">
+                <button id="boton-indice" class="btn-indice">📑 Ir a mi índice</button>
+            </div>
+            <div class="nota-portada">
+                plataforma de consulta geotécnica
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================================
+        // BOTÓN CONFIGURADO PARA IR A "INDICE.html" EN LA MISMA CARPETA
+        // =============================================================
+        const botonIndice = document.getElementById('boton-indice');
+        
+        if (botonIndice) {
+            botonIndice.addEventListener('click', function(e) {
+                e.preventDefault();
+                // Redirige directamente al archivo INDICE.html (misma carpeta)
+                window.location.href = "INDICE.html";
+            });
+        }
+    </script>
+</body>
+</html>
+```

@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoTec Yucatán — Sistema Geotécnico Inteligente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+/* ============================================================
+   GeoTec Yucatán — Sistema Geotécnico Inteligente
+   CSS Principal — Diseño Geotécnico Profesional
+   (sin navbar, con botón flotante INDICE)
+   ============================================================ */
+
+/* --- Variables --- */
+:root {
+  --bg:       #0d0e0c;
+  --bg2:      #111410;
+  --bg3:      #161813;
+  --surface:  #1c1f18;
+  --surface2: #222620;
+  --border:   rgba(200,169,110,0.15);
+  --border2:  rgba(200,169,110,0.08);
+  --accent:   #c8a96e;
+  --accent2:  #e2c88a;
+  --gold:     #d4a843;
+  --text:     #d8d4c8;
+  --text2:    #9a9488;
+  --text3:    #5c584f;
+  --green:    #22c55e;
+  --yellow:   #f59e0b;
+  --red:      #ef4444;
+  --radius:   8px;
+  --radius-lg:16px;
+  --ff-head:  'Rajdhani', sans-serif;
+  --ff-body:  'Barlow', sans-serif;
+  --ff-mono:  'Space Mono', monospace;
+}
+
+/* --- Reset --- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-body);font-weight:400;line-height:1.6;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none;transition:color .2s}
+a:hover{color:var(--accent2)}
+input,select,textarea,button{font-family:inherit;outline:none;border:none}
+img{max-width:100%}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+.section{padding:clamp(4rem,8vh,7rem) clamp(1rem,5vw,4rem)}
+.section-header{text-align:center;margin-bottom:4rem}
+.section-tag{
+  display:inline-block;margin-bottom:1rem;
+  padding:.3rem 1rem;border-radius:20px;
+  background:rgba(200,169,110,.08);border:1px solid var(--border2);
+  font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);font-family:var(--ff-mono);
+}
+.section-title{
+  font-family:var(--ff-head);font-size:clamp(1.8rem,4vw,3rem);
+  font-weight:700;color:var(--text);letter-spacing:.02em;margin-bottom:1rem;
+}
+.section-sub{font-size:1rem;color:var(--text2);max-width:600px;margin:0 auto;line-height:1.7}
+
+/* ============================================================
+   MECÁNICA DE SUELOS
+   ============================================================ */
+.mecanica{background:var(--bg2)}
+.mecanica-intro{
+  display:grid;grid-template-columns:1fr 1.6fr;gap:3rem;
+  max-width:1200px;margin:0 auto 4rem;align-items:start;
+}
+/* Soil layers diagram */
+.soil-layers{
+  position:relative;border-radius:var(--radius-lg);overflow:hidden;
+  border:1px solid var(--border);
+}
+.soil-layer{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0 1.2rem;height:var(--h);
+  background:var(--c);
+  border-bottom:1px solid rgba(0,0,0,.25);
+  position:relative;overflow:hidden;
+  animation:layerSlide .6s var(--delay) ease both;
+}
+.soil-layer::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(0,0,0,.04) 0,rgba(0,0,0,.04) 4px,transparent 4px,transparent 12px);
+}
+@keyframes layerSlide{from{transform:translateX(-20px);opacity:0}to{transform:none;opacity:1}}
+.layer-label{font-size:.78rem;font-weight:600;color:#0d0e0c;z-index:1;font-family:var(--ff-head);letter-spacing:.04em}
+.layer-depth{font-size:.7rem;color:rgba(0,0,0,.6);z-index:1;font-family:var(--ff-mono)}
+.water-table{
+  display:flex;align-items:center;gap:.75rem;padding:.5rem 1.2rem;
+  background:rgba(56,189,248,.12);
+}
+.wt-line{flex:1;height:2px;background:linear-gradient(90deg,transparent,#38bdf8,transparent);animation:pulse 2s ease-in-out infinite}
+.water-table span{font-size:.72rem;color:#38bdf8;font-family:var(--ff-mono);white-space:nowrap}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+.intro-text h3{font-family:var(--ff-head);font-size:1.5rem;font-weight:700;color:var(--accent);margin-bottom:1rem}
+.intro-text p{color:var(--text2);line-height:1.8;margin-bottom:1rem;font-size:.95rem}
+.intro-text strong{color:var(--text)}
+.intro-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.intro-tags span{
+  padding:.3rem .8rem;border-radius:20px;font-size:.72rem;
+  font-family:var(--ff-mono);background:rgba(200,169,110,.08);
+  border:1px solid var(--border2);color:var(--accent);letter-spacing:.06em;
+}
+
+/* Cards */
+.cards-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:1.25rem;max-width:1200px;margin:0 auto 4rem;
+}
+.mecanica-card{
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);
+  padding:1.5rem;transition:border-color .3s,transform .3s,box-shadow .3s;
+  position:relative;overflow:hidden;
+}
+.mecanica-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:0;transition:.3s;
+}
+.mecanica-card:hover{border-color:rgba(200,169,110,.35);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.mecanica-card:hover::before{opacity:1}
+.card-icon{font-size:1.5rem;color:var(--accent);margin-bottom:.75rem;opacity:.8}
+.mecanica-card h4{font-family:var(--ff-head);font-size:1.1rem;font-weight:600;color:var(--text);margin-bottom:.75rem;letter-spacing:.03em}
+.mecanica-card p{font-size:.88rem;color:var(--text2);line-height:1.7}
+.card-risk{
+  display:inline-block;margin-top:1rem;padding:.25rem .75rem;
+  border-radius:4px;font-size:.72rem;font-family:var(--ff-mono);letter-spacing:.06em;font-weight:700;
+}
+.risk-alto{background:rgba(239,68,68,.12);color:#ef4444;border:1px solid rgba(239,68,68,.2)}
+.risk-medio{background:rgba(245,158,11,.12);color:#f59e0b;border:1px solid rgba(245,158,11,.2)}
+.risk-bajo{background:rgba(34,197,94,.12);color:#22c55e;border:1px solid rgba(34,197,94,.2)}
+
+/* Soil bars */
+.soil-distribution{max-width:800px;margin:0 auto;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem}
+.soil-distribution h3{font-family:var(--ff-head);font-size:1.3rem;font-weight:600;color:var(--text);margin-bottom:1.5rem;text-align:center}
+.soil-bars{display:flex;flex-direction:column;gap:1.25rem}
+.soil-bar-item small{font-size:.75rem;color:var(--text3);font-family:var(--ff-mono)}
+.sb-header{display:flex;justify-content:space-between;margin-bottom:.4rem}
+.sb-header span{font-size:.9rem;font-weight:500}
+.sb-pct{color:var(--accent);font-family:var(--ff-mono)}
+.sb-track{background:rgba(255,255,255,.05);border-radius:4px;height:8px;overflow:hidden}
+.sb-fill{height:100%;width:0;background:var(--c);border-radius:4px;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.sb-fill.animated{width:var(--w)}
+
+/* ============================================================
+   MAPA YUCATÁN
+   ============================================================ */
+.mapa-section{background:var(--bg3)}
+.mapa-container{display:grid;grid-template-columns:1fr 1.4fr;gap:2rem;max-width:1200px;margin:0 auto}
+.localidades-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:.75rem;align-content:start;
+}
+.localidad-btn{
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);
+  padding:.9rem 1rem;cursor:pointer;text-align:left;
+  transition:border-color .2s,background .2s,transform .2s;
+  color:var(--text);font-family:var(--ff-body);
+}
+.localidad-btn:hover{border-color:rgba(200,169,110,.4);background:var(--surface2);transform:translateY(-2px)}
+.localidad-btn.active{border-color:var(--accent);background:rgba(200,169,110,.08)}
+.lb-name{font-family:var(--ff-head);font-size:1rem;font-weight:600;color:var(--text);display:block;margin-bottom:.25rem}
+.lb-region{font-size:.72rem;color:var(--text3);font-family:var(--ff-mono);letter-spacing:.05em;text-transform:uppercase}
+.lb-risk{display:inline-block;margin-top:.5rem;padding:.15rem .5rem;border-radius:3px;font-size:.65rem;font-family:var(--ff-mono);font-weight:700}
+
+/* Info panel */
+.info-panel{
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);
+  padding:2rem;min-height:500px;position:sticky;top:80px;
+}
+.info-placeholder{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:400px;color:var(--text3);text-align:center;gap:1rem;
+}
+.info-icon{font-size:3rem;color:var(--border)}
+.ip-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem}
+.ip-name{font-family:var(--ff-head);font-size:1.6rem;font-weight:700;color:var(--accent)}
+.ip-region{font-size:.75rem;color:var(--text3);font-family:var(--ff-mono);letter-spacing:.08em;text-transform:uppercase;margin-top:.25rem}
+.ip-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.ip-item label{font-size:.7rem;color:var(--text3);font-family:var(--ff-mono);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:.3rem}
+.ip-item span{font-size:.95rem;font-weight:600;color:var(--text)}
+.ip-divider{border:none;border-top:1px solid var(--border2);margin:1.25rem 0}
+.ip-recs h5{font-family:var(--ff-head);font-size:.95rem;color:var(--text);margin-bottom:.75rem;letter-spacing:.04em}
+.ip-recs ul{padding-left:1.25rem}
+.ip-recs li{font-size:.88rem;color:var(--text2);margin-bottom:.4rem;line-height:1.6}
+.ip-cost{
+  margin-top:1.25rem;background:rgba(200,169,110,.07);border-radius:var(--radius);
+  padding:1rem;border:1px solid var(--border2);
+}
+.ip-cost-label{font-size:.7rem;color:var(--text3);font-family:var(--ff-mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.25rem}
+.ip-cost-val{font-family:var(--ff-head);font-size:1.4rem;font-weight:700;color:var(--accent)}
+.ip-cost-sub{font-size:.75rem;color:var(--text3);margin-top:.2rem}
+
+/* ============================================================
+   COLONIAS
+   ============================================================ */
+.colonias-section{background:var(--bg2)}
+.colonias-toolbar{
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+  max-width:1200px;margin:0 auto 1.5rem;
+}
+.search-box{
+  position:relative;flex:1;min-width:200px;
+}
+.search-box input{
+  width:100%;padding:.65rem 1rem .65rem 2.5rem;
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);
+  color:var(--text);font-size:.9rem;transition:border-color .2s;
+}
+.search-box input:focus{border-color:rgba(200,169,110,.4)}
+.search-icon{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--text3);font-size:1.1rem;pointer-events:none}
+.filter-pills{display:flex;gap:.5rem;flex-wrap:wrap}
+.fpill{
+  padding:.4rem .9rem;border-radius:20px;font-size:.8rem;font-weight:500;
+  background:var(--surface);border:1px solid var(--border2);color:var(--text2);cursor:pointer;
+  transition:all .2s;font-family:inherit;
+}
+.fpill.active,.fpill:hover{background:rgba(200,169,110,.1);border-color:var(--accent);color:var(--accent)}
+.colonia-count{font-size:.78rem;color:var(--text3);font-family:var(--ff-mono);white-space:nowrap}
+.colonias-layout{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;max-width:1200px;margin:0 auto}
+.colonias-list{
+  display:grid;grid-template-columns:1fr 1fr;gap:.6rem;
+  max-height:650px;overflow-y:auto;align-content:start;
+  padding-right:.5rem;
+}
+.colonias-list::-webkit-scrollbar{width:4px}
+.colonias-list::-webkit-scrollbar-track{background:var(--bg3)}
+.colonias-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.colonia-item{
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);
+  padding:.75rem 1rem;cursor:pointer;transition:all .2s;
+}
+.colonia-item:hover{border-color:rgba(200,169,110,.3);background:var(--surface2)}
+.colonia-item.active{border-color:var(--accent);background:rgba(200,169,110,.07)}
+.ci-name{font-family:var(--ff-head);font-size:.95rem;font-weight:600;color:var(--text);display:block}
+.ci-risk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.4rem;vertical-align:middle}
+.ci-risk-label{font-size:.7rem;font-family:var(--ff-mono);vertical-align:middle}
+.colonia-detail{
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);
+  padding:2rem;position:sticky;top:80px;max-height:650px;overflow-y:auto;
+}
+.detail-placeholder{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:400px;color:var(--text3);text-align:center;gap:1rem;
+}
+.detail-icon{font-size:2.5rem;color:var(--border)}
+.detail-placeholder h4{font-family:var(--ff-head);font-size:1.1rem;color:var(--text2)}
+/* Detail populated */
+.cd-name{font-family:var(--ff-head);font-size:1.5rem;font-weight:700;color:var(--accent);margin-bottom:.25rem}
+.cd-badge{display:inline-block;padding:.3rem .8rem;border-radius:4px;font-size:.72rem;font-family:var(--ff-mono);font-weight:700;margin-bottom:1.25rem}
+.cd-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:1.5rem}
+.cd-item{background:var(--bg2);border-radius:var(--radius);padding:.85rem}
+.cd-item label{font-size:.68rem;color:var(--text3);font-family:var(--ff-mono);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:.3rem}
+.cd-item span{font-size:.9rem;font-weight:600;color:var(--text)}
+.cd-section h5{font-family:var(--ff-head);font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:.5rem;margin-top:1.25rem}
+.cd-section p,.cd-section li{font-size:.85rem;color:var(--text2);line-height:1.7}
+.cd-section ul{padding-left:1.25rem}
+.cd-section li{margin-bottom:.3rem}
+.cd-cost-box{
+  margin-top:1.25rem;padding:1rem;border-radius:var(--radius);
+  background:rgba(200,169,110,.07);border:1px solid var(--border2);
+}
+.cd-cost-box .label{font-size:.68rem;color:var(--text3);font-family:var(--ff-mono);text-transform:uppercase;letter-spacing:.08em}
+.cd-cost-box .val{font-family:var(--ff-head);font-size:1.3rem;font-weight:700;color:var(--accent);margin-top:.25rem}
+.cd-cost-box .sub{font-size:.75rem;color:var(--text3);margin-top:.15rem}
+
+/* ============================================================
+   EDUCACIÓN
+   ============================================================ */
+.educacion-section{background:var(--bg3)}
+.edu-steps{max-width:800px;margin:0 auto 4rem;display:flex;flex-direction:column;gap:1.5rem}
+.edu-step{
+  display:grid;grid-template-columns:auto 1fr;gap:1.5rem;
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);
+  padding:1.5rem;transition:border-color .3s,transform .3s;
+  position:relative;overflow:hidden;
+}
+.edu-step::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(to bottom,var(--accent),transparent);
+  border-radius:0 2px 2px 0;opacity:0;transition:.3s;
+}
+.edu-step:hover{border-color:rgba(200,169,110,.3);transform:translateX(6px)}
+.edu-step:hover::before{opacity:1}
+.step-num{
+  font-family:var(--ff-head);font-size:2.5rem;font-weight:700;color:rgba(200,169,110,.2);
+  line-height:1;padding-top:.1rem;
+}
+.step-content h4{font-family:var(--ff-head);font-size:1.1rem;font-weight:600;color:var(--text);margin-bottom:.6rem}
+.step-content p{font-size:.9rem;color:var(--text2);line-height:1.7}
+.step-saving{
+  margin-top:.75rem;padding:.4rem .9rem;display:inline-block;
+  background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.15);
+  border-radius:4px;font-size:.78rem;color:#22c55e;font-family:var(--ff-mono);
+}
+.step-saving strong{color:#4ade80}
+/* Consequences */
+.consequences-block{max-width:1100px;margin:0 auto}
+.consequences-block h3{
+  font-family:var(--ff-head);font-size:1.5rem;font-weight:700;
+  color:var(--text);margin-bottom:2rem;text-align:center;
+}
+.consequences-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.25rem}
+.consequence-card{
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);
+  padding:1.5rem;transition:transform .3s,border-color .3s;
+}
+.consequence-card:hover{transform:translateY(-4px)}
+.consequence-card.danger{border-color:rgba(239,68,68,.15)}
+.consequence-card.warning{border-color:rgba(245,158,11,.15)}
+.con-icon{font-size:1.5rem;margin-bottom:.75rem}
+.consequence-card.danger .con-icon{color:#ef4444}
+.consequence-card.warning .con-icon{color:#f59e0b}
+.consequence-card h5{font-family:var(--ff-head);font-size:1rem;font-weight:600;color:var(--text);margin-bottom:.6rem}
+.consequence-card p{font-size:.85rem;color:var(--text2);line-height:1.7}
+
+/* ============================================================
+   BOTÓN FLOTANTE INDICE
+   ============================================================ */
+.btn-indice {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 1000;
+  background: rgba(28, 31, 24, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--accent);
+  border-radius: 50px;
+  padding: 0.8rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--ff-head);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--accent);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.btn-indice:hover {
+  background: var(--accent);
+  color: #0d0e0c;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(200, 169, 110, 0.4);
+  border-color: var(--accent2);
+}
+
+.btn-indice .icon {
+  font-size: 1.2rem;
+}
+
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+[data-reveal].revealed{opacity:1;transform:none}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1024px){
+  .mecanica-intro{grid-template-columns:1fr}
+  .mapa-container{grid-template-columns:1fr}
+  .colonias-layout{grid-template-columns:1fr}
+  .colonias-list{max-height:350px}
+}
+@media(max-width:768px){
+  .localidades-grid{grid-template-columns:1fr}
+  .colonias-list{grid-template-columns:1fr}
+  .ip-grid,.cd-grid{grid-template-columns:1fr}
+  .btn-indice {
+    bottom: 1rem;
+    right: 1rem;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.8rem;
+  }
+}
+  </style>
+</head>
+<body>
+
+<!-- ======================== MECÁNICA DE SUELOS ======================== -->
+<section class="section mecanica" id="mecanica">
+  <div class="section-header">
+    <div class="section-tag">Fundamentos Geotécnicos</div>
+    <h2 class="section-title">Mecánica de Suelos en Yucatán</h2>
+    <p class="section-sub">El subsuelo yucateco presenta características únicas derivadas de su origen kárstico y marino. Comprender su comportamiento es esencial para cualquier obra civil.</p>
+  </div>
+
+  <div class="mecanica-intro">
+    <div class="intro-visual">
+      <div class="soil-layers">
+        <div class="soil-layer" style="--h:60px;--c:#c8a96e;--delay:0s">
+          <span class="layer-label">Suelo Orgánico / Relleno</span>
+          <span class="layer-depth">0 – 0.5 m</span>
+        </div>
+        <div class="soil-layer" style="--h:80px;--c:#b8955a;--delay:0.1s">
+          <span class="layer-label">Limo Arcilloso (Sascab)</span>
+          <span class="layer-depth">0.5 – 2.0 m</span>
+        </div>
+        <div class="soil-layer" style="--h:90px;--c:#9e7a40;--delay:0.2s">
+          <span class="layer-label">Arcilla Calcárea</span>
+          <span class="layer-depth">2.0 – 5.0 m</span>
+        </div>
+        <div class="soil-layer" style="--h:70px;--c:#7d6035;--delay:0.3s">
+          <span class="layer-label">Roca Caliza (Fragmentada)</span>
+          <span class="layer-depth">5.0 – 12.0 m</span>
+        </div>
+        <div class="soil-layer" style="--h:100px;--c:#5c4a2a;--delay:0.4s">
+          <span class="layer-label">Roca Caliza Sana</span>
+          <span class="layer-depth">> 12.0 m</span>
+        </div>
+        <div class="water-table">
+          <div class="wt-line"></div>
+          <span>N.F. ≈ 3–8 m</span>
+        </div>
+      </div>
+    </div>
+    <div class="intro-text">
+      <h3>¿Qué es la Mecánica de Suelos?</h3>
+      <p>Es la rama de la ingeniería geotécnica que estudia el comportamiento físico y mecánico de los materiales del subsuelo (arenas, arcillas, limos, rocas) ante cargas y condiciones ambientales. En Yucatán, cobra una relevancia especial debido a la naturaleza <strong>kárstica</strong> de la Plataforma de Yucatán, caracterizada por roca caliza altamente porosa, cavidades subterráneas, cenotes y un manto freático superficial.</p>
+      <p>Un estudio geotécnico previo a la construcción puede representar un <strong>ahorro de hasta el 40% en costos de cimentación</strong> y prevenir fallas estructurales costosas o incluso pérdidas humanas.</p>
+      <div class="intro-tags">
+        <span>SPT</span><span>Sondeos</span><span>Nivel Freático</span><span>Karst</span><span>Capacidad de Carga</span><span>Asentamientos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cards de temas -->
+  <div class="cards-grid">
+    <div class="mecanica-card" data-reveal>
+      <div class="card-icon">⬡</div>
+      <h4>Suelo Kárstico</h4>
+      <p>La plataforma caliza de Yucatán es altamente soluble al agua. Esto genera cavidades, dolinas y cenotes que pueden comprometer la integridad de cualquier estructura. Se requieren estudios de georradar (GPR) y sondeos profundos para detectar vacíos subterráneos antes de diseñar la cimentación.</p>
+      <div class="card-risk risk-alto">Riesgo: Alto</div>
+    </div>
+    <div class="mecanica-card" data-reveal>
+      <div class="card-icon">◈</div>
+      <h4>Capacidad de Carga</h4>
+      <p>La capacidad de carga última del suelo en Mérida varía de 5 t/m² en zonas blandas hasta 30+ t/m² en roca caliza sana. Sin un estudio, los ingenieros sobredimensionan o subdimensionan la cimentación, generando costos innecesarios o riesgos estructurales graves.</p>
+      <div class="card-risk risk-medio">Riesgo: Variable</div>
+    </div>
+    <div class="mecanica-card" data-reveal>
+      <div class="card-icon">◉</div>
+      <h4>Nivel Freático</h4>
+      <p>En Mérida, el nivel freático se encuentra típicamente entre 3 y 8 metros de profundidad, aunque en zonas costeras puede estar a menos de 1 metro. Esta condición afecta el diseño de sótanos, cisternas, pilotes y cualquier elemento enterrado, incrementando costos de impermeabilización.</p>
+      <div class="card-risk risk-medio">Riesgo: Moderado</div>
+    </div>
+    <div class="mecanica-card" data-reveal>
+      <div class="card-icon">⬟</div>
+      <h4>Ensayo SPT</h4>
+      <p>El Ensayo de Penetración Estándar (Standard Penetration Test) mide la resistencia del suelo cada 45 cm de profundidad mediante el número de golpes "N". En Yucatán, valores N &lt; 10 indican suelo blando; N > 30 indica suelo compacto. Es el ensayo de campo más utilizado en la región.</p>
+      <div class="card-risk risk-bajo">Técnica Estándar</div>
+    </div>
+    <div class="mecanica-card" data-reveal>
+      <div class="card-icon">⬡</div>
+      <h4>Asentamientos Diferenciales</h4>
+      <p>La variabilidad del subsuelo kárstico provoca asentamientos diferenciales que generan grietas estructurales, inclinaciones y hasta colapsos. Un análisis de consolidación previo al diseño permite predecir y controlar estos movimientos del terreno con tolerancias aceptables.</p>
+      <div class="card-risk risk-alto">Riesgo: Crítico</div>
+    </div>
+    <div class="mecanica-card" data-reveal>
+      <div class="card-icon">◈</div>
+      <h4>Tipos de Cimentación</h4>
+      <p>Según el suelo de Yucatán se utilizan: <strong>losa de cimentación</strong> (suelos blandos), <strong>zapatas corridas o aisladas</strong> (suelos intermedios), <strong>pilotes de fricción o punta</strong> (suelos variables o con cavidades) y <strong>cajones de cimentación</strong> para grandes cargas.</p>
+      <div class="card-risk risk-bajo">Solución: Diseño Específico</div>
+    </div>
+    <div class="mecanica-card" data-reveal>
+      <div class="card-icon">◉</div>
+      <h4>Sascab (Material Local)</h4>
+      <p>El sascab es un material limoso-arenoso calcáreo típico de Yucatán, usado históricamente en compactación de bases. Tiene baja plasticidad y buena resistencia cuando está compactado al 95% Proctor. Sin embargo, es sensible a la humedad y pierde resistencia cuando se satura.</p>
+      <div class="card-risk risk-medio">Material Típico Regional</div>
+    </div>
+    <div class="mecanica-card" data-reveal>
+      <div class="card-icon">⬟</div>
+      <h4>Fallas por Omisión</h4>
+      <p>El 73% de las fallas estructurales en viviendas de Yucatán están asociadas a errores geotécnicos: cimentaciones insuficientes, cavidades no detectadas, suelo no compactado o ignorar el nivel freático. El costo de reparación supera 10 veces el costo del estudio preventivo.</p>
+      <div class="card-risk risk-alto">Consecuencia: Grave</div>
+    </div>
+  </div>
+
+  <!-- Barra de tipos de suelo -->
+  <div class="soil-distribution">
+    <h3>Distribución de Tipos de Suelo en Yucatán</h3>
+    <div class="soil-bars">
+      <div class="soil-bar-item" data-reveal>
+        <div class="sb-header"><span>Roca Caliza</span><span class="sb-pct">38%</span></div>
+        <div class="sb-track"><div class="sb-fill" style="--w:38%;--c:#c8a96e"></div></div>
+        <small>Alta capacidad de carga · Riesgo de cavidades</small>
+      </div>
+      <div class="soil-bar-item" data-reveal>
+        <div class="sb-header"><span>Arcilla Calcárea</span><span class="sb-pct">25%</span></div>
+        <div class="sb-track"><div class="sb-fill" style="--w:25%;--c:#b8955a"></div></div>
+        <small>Capacidad media · Sensible a humedad</small>
+      </div>
+      <div class="soil-bar-item" data-reveal>
+        <div class="sb-header"><span>Sascab / Limo</span><span class="sb-pct">18%</span></div>
+        <div class="sb-track"><div class="sb-fill" style="--w:18%;--c:#9e7a40"></div></div>
+        <small>Compactable · Buen material de base</small>
+      </div>
+      <div class="soil-bar-item" data-reveal>
+        <div class="sb-header"><span>Suelo Orgánico</span><span class="sb-pct">10%</span></div>
+        <div class="sb-track"><div class="sb-fill" style="--w:10%;--c:#7a6535"></div></div>
+        <small>Baja capacidad · Requiere mejoramiento</small>
+      </div>
+      <div class="soil-bar-item" data-reveal>
+        <div class="sb-header"><span>Zona Costera / Arena</span><span class="sb-pct">9%</span></div>
+        <div class="sb-track"><div class="sb-fill" style="--w:9%;--c:#d4b896"></div></div>
+        <small>Variable · Alto nivel freático</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== MAPA YUCATÁN ======================== -->
+<section class="section mapa-section" id="mapa">
+  <div class="section-header">
+    <div class="section-tag">Análisis Territorial</div>
+    <h2 class="section-title">Mapa Geotécnico de Yucatán</h2>
+    <p class="section-sub">Selecciona una localidad para obtener información geotécnica detallada: tipo de suelo, riesgos, recomendaciones y costos orientativos de cimentación.</p>
+  </div>
+
+  <div class="mapa-container">
+    <div class="mapa-left">
+      <div class="localidades-grid" id="localidadesGrid">
+        <!-- generado por JS -->
+      </div>
+    </div>
+    <div class="mapa-right">
+      <div class="info-panel" id="infoPanel">
+        <div class="info-placeholder">
+          <div class="info-icon">◈</div>
+          <p>Selecciona una localidad para ver su perfil geotécnico completo</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== COLONIAS MÉRIDA ======================== -->
+<section class="section colonias-section" id="colonias">
+  <div class="section-header">
+    <div class="section-tag">Sistema Avanzado · Mérida</div>
+    <h2 class="section-title">Colonias de Mérida</h2>
+    <p class="section-sub">Consulta el perfil geotécnico de cada colonia: tipo de suelo, nivel freático, riesgos, cimentación recomendada y costos estimados por m².</p>
+  </div>
+
+  <div class="colonias-toolbar">
+    <div class="search-box">
+      <input type="text" id="coloniaSearch" placeholder="Buscar colonia…" autocomplete="off" />
+      <span class="search-icon">⌕</span>
+    </div>
+    <div class="filter-pills" id="filterPills">
+      <button class="fpill active" data-filter="all">Todas</button>
+      <button class="fpill" data-filter="bajo">Riesgo Bajo</button>
+      <button class="fpill" data-filter="medio">Riesgo Medio</button>
+      <button class="fpill" data-filter="alto">Riesgo Alto</button>
+    </div>
+    <div class="colonia-count" id="coloniaCount">Mostrando 30 colonias</div>
+  </div>
+
+  <div class="colonias-layout">
+    <div class="colonias-list" id="coloniasList">
+      <!-- generado por JS -->
+    </div>
+    <div class="colonia-detail" id="coloniaDetail">
+      <div class="detail-placeholder">
+        <div class="detail-icon">⬡</div>
+        <h4>Selecciona una colonia</h4>
+        <p>Aparecerá aquí su perfil geotécnico completo con datos simulados de referencia académica.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== EDUCACIÓN ======================== -->
+<section class="section educacion-section" id="educacion">
+  <div class="section-header">
+    <div class="section-tag">Guía Técnica</div>
+    <h2 class="section-title">Cómo Reducir Costos con un Estudio Geotécnico</h2>
+    <p class="section-sub">La inversión en mecánica de suelos es la más rentable de cualquier proyecto de construcción en Yucatán.</p>
+  </div>
+
+  <div class="edu-steps">
+    <div class="edu-step" data-reveal>
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h4>Reconocimiento del Terreno</h4>
+        <p>Visita de campo, recolección de información histórica del sitio, identificación de riesgos visibles (depresiones, vegetación, humedad) y revisión de estudios previos en la zona. Esta etapa dura 1–3 días y previene errores de diagnóstico.</p>
+        <div class="step-saving">Ahorro potencial: <strong>5–10%</strong> del costo de cimentación</div>
+      </div>
+    </div>
+    <div class="edu-step" data-reveal>
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h4>Sondeos y Muestreo</h4>
+        <p>Ejecución de sondeos SPT hasta la profundidad de desplante. En Yucatán se recomienda mínimo 3 sondeos para vivienda unifamiliar y 1 sondeo por cada 200 m² para proyectos mayores. Se obtienen muestras para clasificación en laboratorio.</p>
+        <div class="step-saving">Ahorro potencial: <strong>15–20%</strong> al optimizar profundidad de desplante</div>
+      </div>
+    </div>
+    <div class="edu-step" data-reveal>
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h4>Pruebas de Laboratorio</h4>
+        <p>Análisis granulométrico, límites de Atterberg, compresión simple, consolidación y contenido de humedad. En Yucatán, la prueba de Proctor modificado es esencial para especificar la compactación de rellenos con sascab.</p>
+        <div class="step-saving">Ahorro potencial: <strong>8–12%</strong> en materiales de relleno</div>
+      </div>
+    </div>
+    <div class="edu-step" data-reveal>
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h4>Análisis y Memoria de Cálculo</h4>
+        <p>Con los datos de campo y laboratorio, el ingeniero geotecnista calcula capacidad de carga, asentamientos esperados y diseña la cimentación óptima. Un buen análisis puede recomendar losa en lugar de pilotes, ahorrando hasta el 60% del costo de cimentación.</p>
+        <div class="step-saving">Ahorro potencial: <strong>20–40%</strong> en diseño de cimentación</div>
+      </div>
+    </div>
+    <div class="edu-step" data-reveal>
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <h4>Supervisión Geotécnica en Obra</h4>
+        <p>El ingeniero geotecnista debe supervisar la excavación, verificar que el suelo encontrado coincida con lo predicho y aprobar la compactación de rellenos. Esta etapa detecta sorpresas como cavidades o cambios de estratigrafía a tiempo, cuando todavía es posible ajustar el diseño.</p>
+        <div class="step-saving">Ahorro potencial: <strong>Evita correcciones costosas</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Consecuencias -->
+  <div class="consequences-block">
+    <h3>Consecuencias de No Realizar el Estudio Geotécnico</h3>
+    <div class="consequences-grid">
+      <div class="consequence-card danger" data-reveal>
+        <div class="con-icon">⚠</div>
+        <h5>Agrietamiento Estructural</h5>
+        <p>Asentamientos diferenciales no previstos provocan grietas en muros, trabes y losas. El costo de reparación oscila entre $50,000 y $500,000 MXN dependiendo de la gravedad.</p>
+      </div>
+      <div class="consequence-card danger" data-reveal>
+        <div class="con-icon">⛔</div>
+        <h5>Colapso por Cavidad</h5>
+        <p>En zonas con karst activo de Mérida, estructuras construidas sobre cavidades no detectadas pueden colapsar repentinamente, representando riesgo de vidas humanas y pérdida total de la inversión.</p>
+      </div>
+      <div class="consequence-card warning" data-reveal>
+        <div class="con-icon">⟳</div>
+        <h5>Sobrecosto de Cimentación</h5>
+        <p>Sin estudio, el diseñador asume condiciones conservadoras y sobredimensiona la cimentación. Esto genera un desperdicio de concreto y acero de entre 15% y 35% del presupuesto de cimentación.</p>
+      </div>
+      <div class="consequence-card warning" data-reveal>
+        <div class="con-icon">≋</div>
+        <h5>Problemas por Nivel Freático</h5>
+        <p>Cisternas, sótanos y cimentaciones enterradas sin considerar el nivel freático real sufren empuje hidrostático, infiltraciones y deterioro prematuro. El costo de impermeabilización correctiva supera el del diseño preventivo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== BOTÓN FLOTANTE INDICE ======================== -->
+<a href="INDICE.html" class="btn-indice">
+  <span class="icon">🏠</span>
+  <span>INDICE</span>
+</a>
+
+<script>
+/* ============================================================
+   GeoTec Yucatán — app.js (sin navbar, con botón INDICE)
+   ============================================================ */
+
+/* ── Scroll-reveal ────────────────────────────────────────── */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('revealed'), i * 80);
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('[data-reveal]').forEach(el => revealObserver.observe(el));
+
+/* ── Animate bars when visible ────────────────────────────── */
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.sb-fill').forEach(b => b.classList.add('animated'));
+      barObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll('.soil-distribution').forEach(el => barObserver.observe(el));
+
+/* ════════════════════════════════════════════════════════════
+   DATOS LOCALIDADES
+   ════════════════════════════════════════════════════════════ */
+const localidades = [
+  { id:'merida', name:'Mérida', region:'Centro Metropolitano', risk:'medio', suelo:'Arcilla calcárea con lentes de roca caliza fragmentada', capacidadCarga:'8–18 t/m²', nf:'3–6 m', spt:'N = 8–22 (1–6m)', dificultad:'Moderada', cimentacion:'Losa de cimentación o zapatas corridas', cavidades:'Riesgo moderado (verificar con GPR)', costo:'$14,000–$32,000 MXN/m² cimentación', recs:['Ejecutar mínimo 3 sondeos SPT hasta 10 m de profundidad','Verificar presencia de cavidades con georradar (GPR) en zonas Centro-Norte','Diseñar cimentación con nivel freático a 4–5 m','Usar concreto con aditivo impermeabilizante para elementos enterrados','Compactar rellenos con sascab al 95% Proctor modificado'] },
+  { id:'valladolid', name:'Valladolid', region:'Zona Oriente', risk:'alto', suelo:'Roca caliza kárstica activa con cenotes subterráneos', capacidadCarga:'5–25 t/m² (muy variable)', nf:'2–4 m', spt:'N = 5–50 (alta variabilidad)', dificultad:'Alta', cimentacion:'Pilotes profundos o cimentación sobre roca comprobada', cavidades:'Riesgo muy alto · zona de cenotes activos', costo:'$22,000–$55,000 MXN/m²', recs:['Obligatorio estudio GPR antes de cualquier cimentación','Sondeos mínimo a 20 m de profundidad','Consultar mapa de cenotes INAH y CINVESTAV','Considerar pilotes de punta en roca sana comprobada','Supervisión continua durante la excavación'] },
+  { id:'progreso', name:'Progreso', region:'Zona Costera Norte', risk:'alto', suelo:'Arena y limo costero con alta salinidad · roca caliza somera', capacidadCarga:'3–10 t/m²', nf:'0.5–2 m', spt:'N = 3–15', dificultad:'Muy Alta', cimentacion:'Pilotes de concreto precolados resistentes a sulfatos', cavidades:'Bajo (terreno arenoso)', costo:'$28,000–$65,000 MXN/m²', recs:['Usar concreto de alta resistencia a sulfatos (Tipo V)','Diseñar con nivel freático en superficie para elementos costeros','Impermeabilización agresiva en toda la cimentación','Considerar distancia mínima a la línea costera (normativa SEDUMA)','Protección catódica para acero de refuerzo'] },
+  { id:'tizimin', name:'Tizimín', region:'Zona Noreste', risk:'medio', suelo:'Arcilla limosa calcárea sobre roca caliza', capacidadCarga:'10–20 t/m²', nf:'5–9 m', spt:'N = 10–28', dificultad:'Moderada', cimentacion:'Zapatas aisladas o corridas según carga', cavidades:'Riesgo bajo-moderado', costo:'$12,000–$25,000 MXN/m²', recs:['3–4 sondeos SPT hasta 8 m de profundidad','Verificar nivel freático en temporada de lluvia','Zapatas a mínimo 1.2 m de profundidad de desplante','Compactar subrasante antes de losa de piso','Estudio de laboratorio para clasificación SUCS'] },
+  { id:'uman', name:'Umán', region:'Zona Poniente Metropolitana', risk:'medio', suelo:'Limo arcilloso con fragmentos calizos', capacidadCarga:'9–16 t/m²', nf:'4–7 m', spt:'N = 9–20', dificultad:'Moderada', cimentacion:'Losa de cimentación T-invertida', cavidades:'Riesgo moderado', costo:'$13,000–$28,000 MXN/m²', recs:['Estudio geotécnico estándar con 3 sondeos','Verificar homogeneidad del depósito antes de desplante','Losa de cimentación si variabilidad lateral > 20%','Compactación de rellenos en capas de 20 cm'] },
+  { id:'kanasin', name:'Kanasín', region:'Zona Oriente Metropolitana', risk:'medio', suelo:'Arcilla calcárea media con sascab superficial', capacidadCarga:'10–18 t/m²', nf:'4–6 m', spt:'N = 10–22', dificultad:'Baja-Moderada', cimentacion:'Zapatas aisladas o losa', cavidades:'Riesgo bajo', costo:'$11,000–$23,000 MXN/m²', recs:['Terreno relativamente homogéneo en zona norte','2–3 sondeos SPT hasta 8 m','Verificar calidad de sascab superficial para subrasante','Desplante mínimo 0.8 m por encima del NF'] },
+  { id:'izamal', name:'Izamal', region:'Zona Centro-Oriente', risk:'alto', suelo:'Roca caliza con cavidades y suelo orgánico en áreas bajas', capacidadCarga:'6–30 t/m² (muy variable)', nf:'3–5 m', spt:'N = 6–50', dificultad:'Alta', cimentacion:'Pilotes o cimentación directa en roca sana verificada', cavidades:'Riesgo alto · zona histórica con cuevas documentadas', costo:'$20,000–$50,000 MXN/m²', recs:['Consultar inventario espeleológico de INAH antes del proyecto','GPR obligatorio para detectar vacíos','Coordinación con autoridades de patrimonio histórico','Sondeos profundos a 15+ m mínimo','No excavar sin supervisión geotécnica continua'] },
+  { id:'motul', name:'Motul', region:'Zona Norte', risk:'bajo', suelo:'Arcilla calcárea firme con buena compacidad', capacidadCarga:'12–22 t/m²', nf:'6–10 m', spt:'N = 14–30', dificultad:'Baja', cimentacion:'Zapatas aisladas estándar', cavidades:'Riesgo bajo', costo:'$9,000–$18,000 MXN/m²', recs:['Condiciones geotécnicas favorables para construcción','2 sondeos SPT hasta 6 m son suficientes','Zapatas a 0.8 m de profundidad de desplante','Verificar nivel freático en temporada de lluvia','Compactación estándar de rellenos'] },
+  { id:'tekax', name:'Tekax', region:'Zona Sur', risk:'medio', suelo:'Arcilla roja tropicaly roca caliza profunda', capacidadCarga:'11–20 t/m²', nf:'8–15 m', spt:'N = 12–28', dificultad:'Baja-Moderada', cimentacion:'Zapatas corridas o aisladas', cavidades:'Riesgo moderado (zona Puuc)', costo:'$10,000–$22,000 MXN/m²', recs:['Nivel freático profundo ventajoso para cimentación','Verificar estabilidad de taludes en zona serrana','Arcilla roja puede expandirse con humedad — verificar índice de plasticidad','3 sondeos SPT hasta 10 m de profundidad recomendados'] },
+  { id:'chemax', name:'Chemax', region:'Zona Oriente', risk:'alto', suelo:'Roca caliza kárstica con cenotes y cuevas', capacidadCarga:'5–30 t/m² (muy variable)', nf:'1–3 m', spt:'N = 4–50', dificultad:'Muy Alta', cimentacion:'Requiere estudio específico · posible pilotaje profundo', cavidades:'Riesgo muy alto · zona de cavernas activas', costo:'$25,000–$70,000 MXN/m²', recs:['Zona con uno de los sistemas de cavernas más extensos de Yucatán','GPR, tomografía eléctrica y sondeos obligatorios','Consultar mapa de cavidades de CINVESTAV-IPN','Nivel freático somero requiere diseño hidráulico cuidadoso','No recomendable construcción sin estudio geotécnico exhaustivo'] },
+  { id:'hunucma', name:'Hunucmá', region:'Zona Noroeste', risk:'medio', suelo:'Limo calcáreo con arena en horizontes superiores', capacidadCarga:'8–16 t/m²', nf:'3–6 m', spt:'N = 8–20', dificultad:'Moderada', cimentacion:'Losa de cimentación o zapatas corridas', cavidades:'Riesgo bajo-moderado', costo:'$12,000–$24,000 MXN/m²', recs:['Verificar presencia de arcilla expansiva en superficie','Nivel freático puede ser afectado por marea en zonas cercanas al litoral','3 sondeos SPT estándar hasta 8 m','Considerar diseño de drenaje perimetral'] },
+  { id:'acanceh', name:'Acanceh', region:'Zona Centro-Sur', risk:'bajo', suelo:'Arcilla calcárea de baja compresibilidad', capacidadCarga:'13–22 t/m²', nf:'7–12 m', spt:'N = 15–32', dificultad:'Baja', cimentacion:'Zapatas aisladas estándar', cavidades:'Riesgo bajo', costo:'$9,000–$17,000 MXN/m²', recs:['Terreno favorable · nivel freático profundo','2 sondeos SPT son suficientes para vivienda','Verificar compactación de sascab en zona de cimentación','Buena zona para desarrollo habitacional'] }
+];
+
+const localidadesGrid = document.getElementById('localidadesGrid');
+const infoPanel = document.getElementById('infoPanel');
+const riskColors = { bajo: '#22c55e', medio: '#f59e0b', alto: '#ef4444' };
+const riskLabels = { bajo: 'Riesgo Bajo', medio: 'Riesgo Moderado', alto: 'Riesgo Alto' };
+
+function showLocalidadInfo(loc) {
+  infoPanel.innerHTML = `
+    <div class="ip-header">
+      <div><div class="ip-name">${loc.name}</div><div class="ip-region">${loc.region}</div></div>
+      <span class="card-risk risk-${loc.risk}">${riskLabels[loc.risk]}</span>
+    </div>
+    <div class="ip-grid">
+      <div class="ip-item"><label>Tipo de Suelo</label><span>${loc.suelo}</span></div>
+      <div class="ip-item"><label>Capacidad de Carga</label><span>${loc.capacidadCarga}</span></div>
+      <div class="ip-item"><label>Nivel Freático</label><span>${loc.nf}</span></div>
+      <div class="ip-item"><label>Valores SPT</label><span>${loc.spt}</span></div>
+      <div class="ip-item"><label>Dificultad Geotécnica</label><span>${loc.dificultad}</span></div>
+      <div class="ip-item"><label>Riesgo de Cavidades</label><span>${loc.cavidades}</span></div>
+      <div class="ip-item" style="grid-column:span 2"><label>Cimentación Recomendada</label><span>${loc.cimentacion}</span></div>
+    </div>
+    <hr class="ip-divider">
+    <div class="ip-recs"><h5>Recomendaciones de Construcción</h5><ul>${loc.recs.map(r => `<li>${r}</li>`).join('')}</ul></div>
+    <div class="ip-cost"><div class="ip-cost-label">Costo orientativo de cimentación</div><div class="ip-cost-val">${loc.costo}</div><div class="ip-cost-sub">Dato simulado de referencia académica · varía según proyecto específico</div></div>
+  `;
+}
+
+if (localidadesGrid) {
+  localidades.forEach(loc => {
+    const btn = document.createElement('button');
+    btn.className = 'localidad-btn';
+    btn.dataset.id = loc.id;
+    btn.innerHTML = `<span class="lb-name">${loc.name}</span><span class="lb-region">${loc.region}</span><span class="lb-risk" style="background:${riskColors[loc.risk]}20;color:${riskColors[loc.risk]}">${riskLabels[loc.risk]}</span>`;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.localidad-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showLocalidadInfo(loc);
+    });
+    localidadesGrid.appendChild(btn);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   COLONIAS DE MÉRIDA — 30 (10 bajo, 10 medio, 10 alto)
+   ════════════════════════════════════════════════════════════ */
+const colonias = [
+  // Riesgo bajo (10)
+  { n:'García Ginerés', z:'Centro-Norte', r:'bajo', suelo:'Arcilla calcárea firme', nf:'5m', cim:'Zapatas aisladas', cap:'14–22 t/m²' },
+  { n:'Itzimná', z:'Norte', r:'bajo', suelo:'Arcilla calcárea compacta', nf:'5m', cim:'Zapatas aisladas', cap:'15–24 t/m²' },
+  { n:'Paseo de Montejo', z:'Norte', r:'bajo', suelo:'Arcilla calcárea densa', nf:'5m', cim:'Zapatas corridas', cap:'14–22 t/m²' },
+  { n:'Altabrisa', z:'Norte', r:'bajo', suelo:'Limo calcáreo compactado', nf:'6m', cim:'Zapatas o losa', cap:'12–20 t/m²' },
+  { n:'Caucel', z:'Poniente', r:'bajo', suelo:'Arcilla calcárea compacta', nf:'5–7m', cim:'Zapatas aisladas', cap:'13–22 t/m²' },
+  { n:'Francisco de Montejo', z:'Norte', r:'bajo', suelo:'Arcilla calcárea firme', nf:'5–6m', cim:'Zapatas', cap:'13–21 t/m²' },
+  { n:'Campestre', z:'Norte', r:'bajo', suelo:'Arcilla calcárea compacta', nf:'5–6m', cim:'Zapatas', cap:'14–22 t/m²' },
+  { n:'Jardines de Mérida', z:'Norte', r:'bajo', suelo:'Arcilla calcárea firme', nf:'5m', cim:'Zapatas', cap:'13–21 t/m²' },
+  { n:'Pensiones', z:'Norte', r:'bajo', suelo:'Arcilla calcárea compacta', nf:'5m', cim:'Zapatas', cap:'13–22 t/m²' },
+  { n:'San Damián', z:'Norte', r:'bajo', suelo:'Arcilla calcárea compacta', nf:'5m', cim:'Zapatas', cap:'13–22 t/m²' },
+  // Riesgo medio (10)
+  { n:'Américas', z:'Norte', r:'medio', suelo:'Limo calcáreo con variabilidad', nf:'5m', cim:'Losa de cimentación', cap:'10–18 t/m²' },
+  { n:'Chuburná', z:'Norte', r:'medio', suelo:'Arcilla con lentes kársticos', nf:'4–5m', cim:'Losa reforzada', cap:'10–16 t/m²' },
+  { n:'Temozón Norte', z:'Norte', r:'medio', suelo:'Limo arcilloso sobre caliza', nf:'4–6m', cim:'Losa de cimentación', cap:'11–18 t/m²' },
+  { n:'Mulsay', z:'Oriente', r:'medio', suelo:'Arcilla calcárea media', nf:'4–5m', cim:'Losa o zapatas', cap:'11–18 t/m²' },
+  { n:'Juan Pablo II', z:'Oriente', r:'medio', suelo:'Limo arcilloso', nf:'4m', cim:'Losa de cimentación', cap:'10–16 t/m²' },
+  { n:'Vergel', z:'Sur', r:'medio', suelo:'Limo arcilloso blando', nf:'3–4m', cim:'Losa', cap:'8–14 t/m²' },
+  { n:'Xcumpich', z:'Poniente', r:'medio', suelo:'Limo calcáreo', nf:'4–5m', cim:'Losa', cap:'10–16 t/m²' },
+  { n:'Mérida 2000', z:'Oriente', r:'medio', suelo:'Arcilla calcárea', nf:'4m', cim:'Losa', cap:'10–17 t/m²' },
+  { n:'Las Américas', z:'Norte', r:'medio', suelo:'Limo calcáreo', nf:'5m', cim:'Losa o zapatas', cap:'10–17 t/m²' },
+  { n:'Xcunyá', z:'Norte', r:'medio', suelo:'Limo calcáreo', nf:'4–5m', cim:'Losa', cap:'10–17 t/m²' },
+  // Riesgo alto (10)
+  { n:'Centro Histórico', z:'Centro', r:'alto', suelo:'Roca caliza con relleno histórico', nf:'4m', cim:'Pilotes o losa reforzada', cap:'8–16 t/m²' },
+  { n:'Cholul', z:'Norte', r:'alto', suelo:'Roca caliza kárstica', nf:'3–4m', cim:'Pilotes o roca verificada', cap:'6–30 t/m²' },
+  { n:'Dzityá', z:'Norte', r:'alto', suelo:'Karst con cenotes', nf:'2–4m', cim:'Estudio específico', cap:'5–25 t/m²' },
+  { n:'Sambulá', z:'Oriente', r:'alto', suelo:'Roca caliza con oquedades', nf:'3–4m', cim:'Pilotes de punta', cap:'6–28 t/m²' },
+  { n:'San José Tecoh', z:'Sur', r:'alto', suelo:'Suelo orgánico y arcilla blanda', nf:'2–3m', cim:'Mejoramiento + losa', cap:'4–10 t/m²' },
+  { n:'Chuburná Puerto', z:'Costa', r:'alto', suelo:'Arena costera', nf:'0.5–1.5m', cim:'Pilotes', cap:'3–8 t/m²' },
+  { n:'Mejorada', z:'Centro', r:'alto', suelo:'Relleno histórico sobre karst', nf:'3–4m', cim:'Pilotes o losa pesada', cap:'7–14 t/m²' },
+  { n:'Cuxtal', z:'Sur', r:'alto', suelo:'Caliza kárstica y cenotes', nf:'2–4m', cim:'Estudio especializado', cap:'5–25 t/m²' },
+  { n:'Xmatkuil', z:'Sur', r:'alto', suelo:'Caliza kárstica activa', nf:'2–4m', cim:'Pilotes de punta', cap:'5–28 t/m²' },
+  { n:'Sambulá Oriente', z:'Oriente', r:'alto', suelo:'Karst activo', nf:'2–4m', cim:'Pilotes', cap:'5–25 t/m²' }
+];
+
+const coloniasList = document.getElementById('coloniasList');
+const coloniaDetail = document.getElementById('coloniaDetail');
+const coloniaSearch = document.getElementById('coloniaSearch');
+const coloniaCountSpan = document.getElementById('coloniaCount');
+const filterPillsEl = document.getElementById('filterPills');
+
+let activeFilterCol = 'all';
+let searchQueryCol = '';
+
+function cimCosto(r) {
+  if (r === 'bajo') return '$8,000–$18,000 MXN/m²';
+  if (r === 'medio') return '$12,000–$28,000 MXN/m²';
+  return '$20,000–$55,000 MXN/m²';
+}
+
+function riskProbs(r) {
+  if (r === 'bajo') return ['Asentamientos uniformes y mínimos','Buen suelo para cimentación directa'];
+  if (r === 'medio') return ['Posibles variaciones laterales del subsuelo','Verificar nivel freático estacionalmente'];
+  return ['Riesgo de cavidades — GPR recomendado','Variabilidad alta del subsuelo','Nivel freático somero'];
+}
+
+function renderColonias() {
+  if (!coloniasList) return;
+  coloniasList.innerHTML = '';
+  const filtered = colonias.filter(c => {
+    const matchFilter = activeFilterCol === 'all' || c.r === activeFilterCol;
+    const matchSearch = c.n.toLowerCase().includes(searchQueryCol.toLowerCase());
+    return matchFilter && matchSearch;
+  });
+  if (coloniaCountSpan) coloniaCountSpan.textContent = `Mostrando ${filtered.length} colonias`;
+  filtered.forEach(col => {
+    const item = document.createElement('div');
+    item.className = 'colonia-item';
+    item.innerHTML = `<span class="ci-name">${col.n}</span><div style="margin-top:.35rem"><span class="ci-risk-dot" style="background:${riskColors[col.r]}"></span><span class="ci-risk-label" style="color:${riskColors[col.r]}">${riskLabels[col.r]}</span><span style="font-size:.7rem;color:var(--text3);margin-left:.5rem;font-family:var(--ff-mono)">${col.z}</span></div>`;
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.colonia-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      const probs = riskProbs(col.r);
+      const costo = cimCosto(col.r);
+      const recsList = [`Cimentación recomendada: ${col.cim}`,`Capacidad de carga estimada: ${col.cap}`,`Profundidad de nivel freático referencial: ${col.nf}`,...probs,'Verificar con estudio geotécnico específico en sitio','Datos de referencia académica — no sustituyen estudio profesional'];
+      if (coloniaDetail) {
+        coloniaDetail.innerHTML = `<div class="cd-name">${col.n}</div><span class="cd-badge" style="background:${riskColors[col.r]}20;color:${riskColors[col.r]};border:1px solid ${riskColors[col.r]}33">${riskLabels[col.r]}</span><div class="cd-grid"><div class="cd-item"><label>Zona</label><span>${col.z}</span></div><div class="cd-item"><label>Tipo de Suelo</label><span>${col.suelo}</span></div><div class="cd-item"><label>Nivel Freático</label><span>${col.nf}</span></div><div class="cd-item"><label>Capacidad de Carga</label><span>${col.cap}</span></div><div class="cd-item" style="grid-column:span 2"><label>Cimentación Recomendada</label><span>${col.cim}</span></div></div><div class="cd-section"><h5>Recomendaciones y Observaciones</h5><ul>${recsList.map(r => `<li>${r}</li>`).join('')}</ul></div><div class="cd-cost-box"><div class="label">Costo orientativo de estudio + cimentación por m²</div><div class="val">${costo}</div><div class="sub">Dato simulado de referencia académica · varía según proyecto y condiciones específicas</div></div>`;
+      }
+    });
+    coloniasList.appendChild(item);
+  });
+}
+
+if (coloniaSearch) {
+  coloniaSearch.addEventListener('input', e => { searchQueryCol = e.target.value; renderColonias(); });
+}
+if (filterPillsEl) {
+  filterPillsEl.querySelectorAll('.fpill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      filterPillsEl.querySelectorAll('.fpill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeFilterCol = pill.dataset.filter;
+      renderColonias();
+    });
+  });
+}
+renderColonias();
+
+console.log('%cGeoTec Yucatán — Sistema Geotécnico Inteligente', 'color:#c8a96e;font-family:Rajdhani;font-size:18px;font-weight:700');
+console.log('%cDatos simulados para fines académicos · Mérida, Yucatán', 'color:#9a9488;font-size:12px');
+</script>
+</body>
+</html>

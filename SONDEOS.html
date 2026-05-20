@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGSY — Sistema Inteligente de Sondeos Geotécnicos de Yucatán</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+/* ===================================================
+   SIGSY — DESIGN SYSTEM (con botón flotante ÍNDICE)
+=================================================== */
+:root {
+  --tierra-oscura:   #2C1A0E;
+  --tierra-media:    #4A2E1A;
+  --tierra-calida:   #6B3F1F;
+  --arcilla:         #8B5E3C;
+  --arena:           #C4A882;
+  --caliza:          #E8D5B7;
+  --caliza-clara:    #F4EAD8;
+  --cemento:         #7A7D80;
+  --cemento-claro:   #B0B4B8;
+  --negro-tec:       #0A0C0F;
+  --azul-tec:        #1A3A5C;
+  --azul-acento:     #2E6DA4;
+  --azul-glow:       #4A9FD4;
+  --verde-dato:      #3DAA7C;
+  --rojo-riesgo:     #C44B2B;
+  --amarillo-alerta: #D4A027;
+  --gris-panel:      #12181F;
+  --gris-borde:      #1E2830;
+  --texto-principal: #E8D5B7;
+  --texto-secundario:#9FAAB5;
+  --texto-dato:      #4A9FD4;
+  --glass-bg:        rgba(26,40,58,0.55);
+  --glass-borde:     rgba(74,159,212,0.18);
+  --sombra-glow:     0 0 32px rgba(74,159,212,0.25);
+  --fuente-titulo:   'Rajdhani', sans-serif;
+  --fuente-mono:     'Share Tech Mono', monospace;
+  --fuente-cuerpo:   'Crimson Pro', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  background: var(--negro-tec);
+  color: var(--texto-principal);
+  font-family: var(--fuente-cuerpo);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+::selection { background: var(--azul-acento); color: #fff; }
+a { color: var(--azul-glow); text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--gris-panel); }
+::-webkit-scrollbar-thumb { background: var(--azul-acento); border-radius: 3px; }
+
+/* PARTÍCULAS */
+#particles-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; opacity: 0.35;
+}
+
+/* SECCIONES GENERALES */
+section { position: relative; z-index: 2; }
+.section-inner { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+.section-header { text-align: center; margin-bottom: 4rem; }
+.section-tag {
+  font-family: var(--fuente-mono); font-size: 0.68rem;
+  letter-spacing: 0.3em; color: var(--azul-glow);
+  text-transform: uppercase;
+  display: inline-block; margin-bottom: 0.8rem;
+}
+.section-title {
+  font-family: var(--fuente-titulo); font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 600; line-height: 1.1;
+  color: var(--caliza-clara);
+}
+.section-title em { color: var(--arena); font-style: normal; }
+.section-line {
+  width: 48px; height: 2px;
+  background: linear-gradient(90deg, var(--azul-acento), transparent);
+  margin: 1rem auto 0;
+}
+.section-desc {
+  margin-top: 1rem; max-width: 580px; margin-left: auto; margin-right: auto;
+  color: var(--texto-secundario); font-style: italic;
+}
+.pad { padding: 100px 0; }
+
+/* GLASS CARDS */
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-borde);
+  border-radius: 4px;
+  backdrop-filter: blur(12px);
+  transition: all 0.3s;
+  position: relative; overflow: hidden;
+}
+.glass-card::before {
+  content:''; position: absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(74,159,212,0.4), transparent);
+}
+.glass-card:hover {
+  border-color: rgba(74,159,212,0.35);
+  box-shadow: var(--sombra-glow);
+  transform: translateY(-3px);
+}
+
+/* ===================================================
+   SECCIÓN: ¿QUÉ ES UN SONDEO?
+=================================================== */
+#que-es { background: linear-gradient(180deg, var(--negro-tec) 0%, #0C1520 100%); padding-top: 2rem; }
+.que-es-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; margin-bottom: 3rem; }
+.que-es-visual { position: relative; }
+.perforacion-svg { width: 100%; max-width: 320px; margin: 0 auto; }
+.que-es-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.info-card { padding: 1.4rem; border-left: 2px solid var(--azul-acento); background: rgba(26,58,92,0.18); }
+.info-card-icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+.info-card h4 { font-family: var(--fuente-titulo); font-size: 0.95rem; letter-spacing: 0.08em; color: var(--arena); margin-bottom: 0.5rem; }
+.info-card p { font-size: 0.88rem; color: var(--texto-secundario); line-height: 1.55; }
+
+/* ===================================================
+   MAPA INTERACTIVO
+=================================================== */
+#mapa { background: #070B10; }
+.mapa-wrapper {
+  display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: start;
+}
+#leaflet-map {
+  height: 560px; border-radius: 4px;
+  border: 1px solid var(--glass-borde);
+  box-shadow: var(--sombra-glow);
+}
+.mapa-panel {
+  padding: 1.5rem; height: 560px; overflow-y: auto;
+}
+.mapa-panel h3 {
+  font-family: var(--fuente-titulo); font-size: 1rem;
+  letter-spacing: 0.1em; color: var(--arena);
+  margin-bottom: 1.2rem; text-transform: uppercase;
+}
+.punto-info { margin-bottom: 1rem; }
+.punto-placeholder {
+  text-align: center; padding: 3rem 1rem;
+  color: var(--texto-secundario); font-style: italic; font-size: 0.9rem;
+}
+.punto-placeholder .big { font-size: 2.5rem; display: block; margin-bottom: 0.8rem; opacity: 0.4; }
+.dato-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.6rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.85rem;
+}
+.dato-label { color: var(--texto-secundario); font-family: var(--fuente-mono); font-size: 0.7rem; letter-spacing: 0.08em; }
+.dato-val { color: var(--texto-principal); font-family: var(--fuente-titulo); font-size: 0.95rem; }
+.riesgo-badge {
+  font-family: var(--fuente-mono); font-size: 0.68rem; letter-spacing: 0.1em;
+  padding: 3px 10px; border-radius: 2px; text-transform: uppercase;
+}
+.riesgo-bajo { background: rgba(61,170,124,0.2); color: var(--verde-dato); border: 1px solid rgba(61,170,124,0.4); }
+.riesgo-medio { background: rgba(212,160,39,0.2); color: var(--amarillo-alerta); border: 1px solid rgba(212,160,39,0.4); }
+.riesgo-alto  { background: rgba(196,75,43,0.2); color: var(--rojo-riesgo); border: 1px solid rgba(196,75,43,0.4); }
+
+/* Leaflet dark overrides */
+.leaflet-container { background: #0A1018 !important; }
+.leaflet-tile { filter: brightness(0.45) saturate(0.4) hue-rotate(180deg) invert(0); }
+.leaflet-popup-content-wrapper {
+  background: rgba(12,20,30,0.95); color: var(--texto-principal);
+  border: 1px solid var(--glass-borde); border-radius: 4px;
+  backdrop-filter: blur(10px); box-shadow: var(--sombra-glow);
+}
+.leaflet-popup-tip { background: rgba(12,20,30,0.95); }
+.leaflet-popup-content { margin: 12px 16px; }
+.popup-title { font-family: var(--fuente-titulo); font-size: 1rem; color: var(--arena); margin-bottom: 6px; }
+.popup-row { font-family: var(--fuente-mono); font-size: 0.7rem; color: var(--texto-secundario); margin-bottom: 3px; }
+.popup-row span { color: var(--azul-glow); }
+
+/* ===================================================
+   COLONIAS DE MÉRIDA
+=================================================== */
+#colonias { background: linear-gradient(180deg, #080C12 0%, #0A1020 100%); }
+.colonias-search-bar {
+  display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;
+}
+.search-input {
+  flex: 1; min-width: 200px;
+  background: var(--glass-bg); border: 1px solid var(--glass-borde);
+  border-radius: 2px; padding: 0.8rem 1.2rem;
+  color: var(--texto-principal); font-family: var(--fuente-titulo);
+  font-size: 0.9rem; letter-spacing: 0.06em; outline: none;
+  transition: border-color 0.2s;
+}
+.search-input:focus { border-color: var(--azul-acento); }
+.filter-select {
+  background: var(--glass-bg); border: 1px solid var(--glass-borde);
+  border-radius: 2px; padding: 0.8rem 1rem;
+  color: var(--texto-secundario); font-family: var(--fuente-mono); font-size: 0.78rem;
+  outline: none; cursor: pointer;
+}
+.filter-select option { background: #0A1018; }
+.colonias-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.colonia-card { padding: 1.4rem; cursor: pointer; }
+.colonia-nombre {
+  font-family: var(--fuente-titulo); font-size: 1rem; color: var(--arena);
+  margin-bottom: 0.8rem; letter-spacing: 0.06em;
+}
+.colonia-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.8rem; }
+.colonia-dato { font-family: var(--fuente-mono); font-size: 0.65rem; color: var(--texto-secundario); }
+.colonia-dato strong { color: var(--caliza-clara); display: block; font-size: 0.82rem; margin-top: 1px; }
+.colonia-bar { height: 3px; background: var(--gris-borde); border-radius: 2px; margin-top: 0.8rem; overflow: hidden; }
+.colonia-bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+.colonias-paginado {
+  display: flex; justify-content: center; gap: 0.5rem; margin-top: 2.5rem; flex-wrap: wrap;
+}
+.pag-btn {
+  font-family: var(--fuente-mono); font-size: 0.72rem;
+  padding: 7px 14px; border: 1px solid var(--gris-borde);
+  background: transparent; color: var(--texto-secundario); cursor: pointer;
+  border-radius: 2px; transition: all 0.2s;
+}
+.pag-btn.active, .pag-btn:hover { border-color: var(--azul-acento); color: var(--azul-glow); }
+#colonias-count {
+  font-family: var(--fuente-mono); font-size: 0.72rem; color: var(--texto-secundario);
+  margin-bottom: 1rem;
+}
+
+/* ===================================================
+   VISUALIZADOR DE ESTRATIGRAFÍA
+=================================================== */
+#estratigrafia { background: #060A0F; }
+.estrat-wrapper { display: grid; grid-template-columns: 240px 1fr; gap: 3rem; align-items: start; }
+.estrat-title-col {
+  font-family: var(--fuente-titulo); font-size: 0.8rem; letter-spacing: 0.1em;
+  color: var(--texto-secundario); text-transform: uppercase;
+  margin-bottom: 1.2rem; padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--gris-borde);
+}
+.estrat-layer {
+  position: relative; border-left: 3px solid transparent;
+  padding: 0 0 0 1.2rem; margin-bottom: 0;
+  cursor: pointer; transition: all 0.25s;
+}
+.estrat-layer:hover { filter: brightness(1.15); }
+.layer-bar {
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0.6rem 0.8rem; transition: all 0.2s;
+}
+.layer-color {
+  width: 16px; flex-shrink: 0;
+  border-radius: 1px;
+}
+.layer-name { font-family: var(--fuente-titulo); font-size: 0.85rem; color: var(--texto-principal); }
+.layer-depth { font-family: var(--fuente-mono); font-size: 0.65rem; color: var(--texto-secundario); margin-top: 1px; }
+.estrat-viz {
+  position: relative; min-height: 600px;
+  border: 1px solid var(--glass-borde);
+  border-radius: 4px; overflow: hidden;
+  background: #050810;
+}
+.estrat-viz-title {
+  position: absolute; top: 1rem; left: 1rem; z-index: 5;
+  font-family: var(--fuente-mono); font-size: 0.68rem;
+  letter-spacing: 0.15em; color: var(--azul-glow); text-transform: uppercase;
+}
+#estrat-svg { width: 100%; height: 600px; }
+.estrat-detail {
+  padding: 1.5rem;
+  background: rgba(10,16,24,0.8);
+  border-top: 1px solid var(--gris-borde);
+}
+.estrat-detail h4 { font-family: var(--fuente-titulo); font-size: 1rem; color: var(--arena); margin-bottom: 0.8rem; }
+.estrat-detail p { font-size: 0.88rem; color: var(--texto-secundario); }
+
+/* SCROLL REVEAL */
+.reveal {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.4,0,0.2,1), transform 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ===================================================
+   BOTÓN FLOTANTE ÍNDICE
+=================================================== */
+.btn-indice {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 1000;
+  background: rgba(10, 15, 25, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--azul-acento);
+  border-radius: 50px;
+  padding: 0.8rem 1.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--arena);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.btn-indice:hover {
+  background: var(--azul-acento);
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(46, 109, 164, 0.5);
+  border-color: var(--azul-glow);
+}
+.btn-indice .icon {
+  font-size: 1.1rem;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .que-es-grid, .mapa-wrapper, .estrat-wrapper { grid-template-columns: 1fr; }
+  .que-es-cards { grid-template-columns: 1fr; }
+  .btn-indice { bottom: 1rem; right: 1rem; padding: 0.6rem 1.2rem; font-size: 0.8rem; }
+}
+@media (max-width: 600px) {
+  .colonias-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<!-- SECCIÓN: ¿QUÉ ES UN SONDEO GEOTÉCNICO? -->
+<section id="que-es" class="pad">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-tag">// 01 · Fundamentos</span>
+      <h2 class="section-title">¿Qué es un <em>Sondeo Geotécnico</em>?</h2>
+      <div class="section-line"></div>
+      <p class="section-desc">Investigación sistemática del subsuelo para determinar características físicas, mecánicas y estratigráficas del terreno.</p>
+    </div>
+    <div class="que-es-grid">
+      <div class="que-es-visual reveal">
+        <svg viewBox="0 0 300 480" class="perforacion-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="tuboGrad" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%" stop-color="#1A3A5C"/>
+              <stop offset="50%" stop-color="#4A9FD4"/>
+              <stop offset="100%" stop-color="#1A3A5C"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="60" width="300" height="50" fill="#8B5E3C" opacity="0.7" rx="2"/>
+          <rect x="0" y="110" width="300" height="60" fill="#C4A882" opacity="0.7"/>
+          <rect x="0" y="170" width="300" height="80" fill="#6B8FAB" opacity="0.7"/>
+          <rect x="0" y="250" width="300" height="100" fill="#E8D5B7" opacity="0.7"/>
+          <rect x="0" y="350" width="300" height="130" fill="#3A4A6A" opacity="0.7"/>
+          <text x="160" y="90" fill="#2C1A0E" font-family="monospace" font-size="9" font-weight="bold">RELLENO / SUELO VEGETAL</text>
+          <text x="160" y="145" fill="#4A2E1A" font-family="monospace" font-size="9" font-weight="bold">ARCILLA BLANDA</text>
+          <text x="160" y="215" fill="#E8D5B7" font-family="monospace" font-size="9" font-weight="bold">ARCILLA CON GRAVA</text>
+          <text x="160" y="300" fill="#4A2E1A" font-family="monospace" font-size="9" font-weight="bold">CALIZA BLANDA</text>
+          <text x="160" y="410" fill="#E8D5B7" font-family="monospace" font-size="9" font-weight="bold">CALIZA DURA (ROCA)</text>
+          <line x1="0" y1="200" x2="300" y2="200" stroke="#4A9FD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="5" y="196" fill="#4A9FD4" font-family="monospace" font-size="8">NAF ≈ 5.5m</text>
+          <rect x="135" y="0" width="30" height="480" fill="url(#tuboGrad)" opacity="0.85" rx="2"/>
+          <line x1="140" y1="0" x2="140" y2="480" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <line x1="160" y1="0" x2="160" y2="480" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <polygon points="135,470 165,470 155,480 145,480" fill="#7A7D80"/>
+          <line x1="135" y1="80" x2="165" y2="80" stroke="#9FAAB5" stroke-width="2"/>
+          <line x1="135" y1="160" x2="165" y2="160" stroke="#9FAAB5" stroke-width="2"/>
+          <line x1="135" y1="240" x2="165" y2="240" stroke="#9FAAB5" stroke-width="2"/>
+          <line x1="135" y1="320" x2="165" y2="320" stroke="#9FAAB5" stroke-width="2"/>
+          <line x1="135" y1="400" x2="165" y2="400" stroke="#9FAAB5" stroke-width="2"/>
+          <line x1="110" y1="60" x2="110" y2="460" stroke="#4A9FD4" stroke-width="0.8"/>
+          <line x1="106" y1="60" x2="114" y2="60" stroke="#4A9FD4" stroke-width="0.8"/>
+          <line x1="106" y1="160" x2="114" y2="160" stroke="#4A9FD4" stroke-width="0.8"/>
+          <line x1="106" y1="260" x2="114" y2="260" stroke="#4A9FD4" stroke-width="0.8"/>
+          <line x1="106" y1="360" x2="114" y2="360" stroke="#4A9FD4" stroke-width="0.8"/>
+          <line x1="106" y1="460" x2="114" y2="460" stroke="#4A9FD4" stroke-width="0.8"/>
+          <text x="88" y="63" fill="#4A9FD4" font-family="monospace" font-size="8">0m</text>
+          <text x="84" y="163" fill="#4A9FD4" font-family="monospace" font-size="8">3m</text>
+          <text x="84" y="263" fill="#4A9FD4" font-family="monospace" font-size="8">6m</text>
+          <text x="84" y="363" fill="#4A9FD4" font-family="monospace" font-size="8">9m</text>
+          <text x="80" y="463" fill="#4A9FD4" font-family="monospace" font-size="8">12m</text>
+        </svg>
+      </div>
+      <div class="que-es-cards reveal reveal-delay-1">
+        <div class="info-card glass-card">
+          <div class="info-card-icon">🔬</div>
+          <h4>Definición</h4>
+          <p>Procedimiento técnico que permite conocer la naturaleza, distribución y propiedades mecánicas del suelo y subsuelo mediante perforaciones controladas.</p>
+        </div>
+        <div class="info-card glass-card">
+          <div class="info-card-icon">🎯</div>
+          <h4>Objetivo Principal</h4>
+          <p>Determinar las condiciones del terreno para diseñar cimentaciones seguras, económicas y adecuadas al tipo de construcción proyectada.</p>
+        </div>
+        <div class="info-card glass-card">
+          <div class="info-card-icon">⚠️</div>
+          <h4>Importancia</h4>
+          <p>Evita fallas estructurales, asentamientos diferenciales y pérdidas económicas cuantiosas derivadas de cimentaciones inadecuadas.</p>
+        </div>
+        <div class="info-card glass-card">
+          <div class="info-card-icon">💰</div>
+          <h4>Beneficio Económico</h4>
+          <p>Un sondeo representa menos del 0.5% del costo total de obra y puede ahorrar hasta un 30% en costos de construcción y reparaciones.</p>
+        </div>
+        <div class="info-card glass-card">
+          <div class="info-card-icon">📊</div>
+          <h4>Aplicaciones</h4>
+          <p>Edificios, carreteras, puentes, presas, pavimentos, instalaciones industriales, estudios de riesgo sísmico y proyectos de infraestructura.</p>
+        </div>
+        <div class="info-card glass-card">
+          <div class="info-card-icon">🏛️</div>
+          <h4>Marco Normativo</h4>
+          <p>Regulado por NOM-006-CONAVI, RCDF, NTC-CIMENTACIONES y normas ASTM D1586, ISO 22476 para procedimientos estandarizados.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAPA INTERACTIVO -->
+<section id="mapa" class="pad">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-tag">// SIG Geotécnico</span>
+      <h2 class="section-title">Mapa <em>Interactivo</em> — Península de Yucatán</h2>
+      <div class="section-line"></div>
+      <p class="section-desc">Haz clic en cualquier punto de sondeo para ver su perfil geotécnico completo, estratigrafía y recomendaciones de cimentación.</p>
+    </div>
+    <div class="mapa-wrapper">
+      <div id="leaflet-map"></div>
+      <div class="glass-card mapa-panel" id="mapa-panel">
+        <h3>📍 Información del Punto</h3>
+        <div id="punto-detalle">
+          <div class="punto-placeholder">
+            <span class="big">🗺️</span>
+            Selecciona un punto de sondeo en el mapa para ver su información geotécnica completa.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLONIAS DE MÉRIDA -->
+<section id="colonias" class="pad">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-tag">// Sistema de Colonias</span>
+      <h2 class="section-title">Explorador de <em>Colonias — Mérida</em></h2>
+      <div class="section-line"></div>
+      <p class="section-desc">Consulta el perfil geotécnico de cada colonia: tipo de suelo, riesgo, nivel freático y recomendaciones de cimentación.</p>
+    </div>
+    <div class="colonias-search-bar">
+      <input type="text" class="search-input" id="colonias-search" placeholder="Buscar colonia…" oninput="filtrarColonias()">
+      <select class="filter-select" id="filter-riesgo" onchange="filtrarColonias()">
+        <option value="">Todos los riesgos</option>
+        <option value="Bajo">Riesgo Bajo</option>
+        <option value="Medio">Riesgo Medio</option>
+        <option value="Alto">Riesgo Alto</option>
+      </select>
+    </div>
+    <div id="colonias-count"></div>
+    <div class="colonias-grid" id="colonias-grid"></div>
+    <div class="colonias-paginado" id="colonias-paginado"></div>
+  </div>
+</section>
+
+<!-- ESTRATIGRAFÍA -->
+<section id="estratigrafia" class="pad">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-tag">// Perfil del Subsuelo</span>
+      <h2 class="section-title">Visualizador de <em>Estratigrafía</em></h2>
+      <div class="section-line"></div>
+      <p class="section-desc">Modelo visual interactivo de las capas del subsuelo típico de Mérida, Yucatán. Haz clic en cada capa para ver sus propiedades.</p>
+    </div>
+    <div class="estrat-wrapper">
+      <div>
+        <div class="estrat-title-col">Capas del Subsuelo</div>
+        <div id="estrat-layers-list"></div>
+      </div>
+      <div>
+        <div class="glass-card estrat-viz">
+          <div class="estrat-viz-title">PERFIL ESTRATIGRÁFICO — MÉRIDA, YUC.</div>
+          <svg id="estrat-svg" viewBox="0 0 700 600" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="estrat-detail" id="estrat-detail">
+            <h4>Selecciona una capa</h4>
+            <p>Haz clic en una capa de la columna izquierda o en el perfil para ver sus propiedades geotécnicas detalladas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOTÓN FLOTANTE ÍNDICE -->
+<a href="INDICE.html" class="btn-indice">
+  <span class="icon">🏠</span>
+  <span>ÍNDICE</span>
+</a>
+
+<script>
+// ========== PARTÍCULAS ==========
+(function() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+      this.r = Math.random() * 1.5 + 0.3;
+      this.vx = (Math.random() - 0.5) * 0.2; this.vy = (Math.random() - 0.5) * 0.2;
+      this.alpha = Math.random() * 0.5 + 0.1;
+      this.color = Math.random() > 0.6 ? '#4A9FD4' : '#C4A882';
+    }
+    update() { this.x += this.vx; this.y += this.vy; if (this.x<0||this.x>canvas.width||this.y<0||this.y>canvas.height) this.reset(); }
+    draw() { ctx.save(); ctx.globalAlpha = this.alpha; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
+  }
+  for (let i=0;i<80;i++) particles.push(new Particle());
+  function loop() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ========== SCROLL REVEAL ==========
+const revealEls = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+revealEls.forEach(el => revealObserver.observe(el));
+
+// ========== MAPA LEAFLET ==========
+const map = L.map('leaflet-map', { center: [20.7, -89.0], zoom: 7 });
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+
+const puntosGeotecnicos = [
+  { nombre:'Mérida Centro', lat:20.967, lng:-89.623, suelo:'Arcilla blanda / Relleno', estrato:'Arcilla 0–4m, Caliza 4m+', naf:2.5, cap:1.2, riesgo:'Alto', cim:'Losa o pilotes', costo:'$45,000–$80,000' },
+  { nombre:'Progreso', lat:21.284, lng:-89.665, suelo:'Arena fina / Arcilla', estrato:'Arena 0–2m, Arcilla 2–8m', naf:0.8, cap:0.8, riesgo:'Alto', cim:'Pilotes', costo:'$50,000–$90,000' },
+  { nombre:'Valladolid', lat:20.686, lng:-88.200, suelo:'Caliza blanda (Sascab)', estrato:'Sascab 0–3m, Caliza 3–10m', naf:4.5, cap:2.8, riesgo:'Bajo', cim:'Zapata corrida', costo:'$18,000–$35,000' },
+  { nombre:'Tizimín', lat:21.142, lng:-88.168, suelo:'Arcilla firme / Caliza', estrato:'Arcilla 0–5m, Caliza 5m+', naf:3.8, cap:2.0, riesgo:'Medio', cim:'Zapata mejorada', costo:'$22,000–$45,000' },
+  { nombre:'Umán', lat:20.889, lng:-89.751, suelo:'Arcilla blanda / Relleno', estrato:'Relleno 0–2m, Arcilla 2–6m', naf:1.8, cap:1.0, riesgo:'Alto', cim:'Mejoramiento + losa', costo:'$40,000–$70,000' },
+  { nombre:'Kanasín', lat:20.934, lng:-89.518, suelo:'Arcilla con grava', estrato:'Arcilla 0–4m, Grava-arcilla 4–9m', naf:2.2, cap:1.6, riesgo:'Medio', cim:'Zapata corrida', costo:'$28,000–$55,000' },
+  { nombre:'Motul', lat:21.092, lng:-89.285, suelo:'Caliza blanda / Sascab', estrato:'Suelo 0–1m, Sascab 1–4m', naf:5.0, cap:3.2, riesgo:'Bajo', cim:'Zapata aislada', costo:'$15,000–$30,000' },
+  { nombre:'Izamal', lat:20.929, lng:-89.016, suelo:'Caliza con arcilla', estrato:'Arcilla 0–3m, Caliza 3–8m', naf:4.2, cap:2.4, riesgo:'Bajo', cim:'Zapata corrida', costo:'$18,000–$38,000' },
+  { nombre:'Tekax', lat:20.204, lng:-89.291, suelo:'Roca caliza dura', estrato:'Suelo 0–1.5m, Roca 1.5m+', naf:8.0, cap:8.0, riesgo:'Bajo', cim:'Superficial sobre roca', costo:'$20,000–$40,000' },
+  { nombre:'Mérida Norte', lat:21.050, lng:-89.620, suelo:'Caliza blanda', estrato:'Suelo 0–1m, Sascab 1–5m', naf:5.5, cap:3.5, riesgo:'Bajo', cim:'Zapata corrida', costo:'$16,000–$32,000' },
+  { nombre:'Chemax', lat:20.656, lng:-87.937, suelo:'Caliza dura', estrato:'Suelo 0–0.8m, Caliza 0.8m+', naf:6.0, cap:6.0, riesgo:'Bajo', cim:'Zapata directa', costo:'$15,000–$28,000' },
+  { nombre:'Cancún', lat:21.161, lng:-86.851, suelo:'Arena costera / Arcilla', estrato:'Arena 0–3m, Arcilla 3–10m', naf:1.2, cap:1.0, riesgo:'Alto', cim:'Pilotes profundos', costo:'$55,000–$100,000' },
+  { nombre:'Campeche', lat:19.851, lng:-90.522, suelo:'Arcilla marina', estrato:'Relleno 0–2m, Arcilla 2–12m', naf:1.5, cap:0.7, riesgo:'Alto', cim:'Pilotes', costo:'$60,000–$110,000' }
+];
+
+function getRiesgoClass(r) {
+  if (r==='Bajo') return 'riesgo-bajo';
+  if (r==='Medio') return 'riesgo-medio';
+  return 'riesgo-alto';
+}
+const customIcon = (riesgo) => L.divIcon({ html: `<div style="width:14px; height:14px; border-radius:50%; background:${riesgo==='Bajo'?'#3DAA7C':riesgo==='Medio'?'#D4A027':'#C44B2B'}; border:2px solid rgba(255,255,255,0.6); box-shadow:0 0 10px ${riesgo==='Bajo'?'#3DAA7C':riesgo==='Medio'?'#D4A027':'#C44B2B'};"></div>`, iconSize:[14,14], iconAnchor:[7,7] });
+puntosGeotecnicos.forEach(p => {
+  const marker = L.marker([p.lat, p.lng], { icon: customIcon(p.riesgo) }).addTo(map).bindPopup(`<div class="popup-title">${p.nombre}</div><div class="popup-row">Suelo: <span>${p.suelo}</span></div><div class="popup-row">NAF: <span>${p.naf} m</span></div><div class="popup-row">Cap. carga: <span>${p.cap} kg/cm²</span></div><div class="popup-row">Riesgo: <span>${p.riesgo}</span></div>`);
+  marker.on('click', () => mostrarPuntoInfo(p));
+});
+
+function mostrarPuntoInfo(p) {
+  document.getElementById('punto-detalle').innerHTML = `
+    <div class="punto-info">
+      <h4 style="font-family:var(--fuente-titulo);font-size:1.1rem;color:var(--arena);margin-bottom:1rem;">${p.nombre}</h4>
+      <div class="dato-row"><span class="dato-label">TIPO DE SUELO</span><span class="dato-val">${p.suelo}</span></div>
+      <div class="dato-row"><span class="dato-label">ESTRATIGRAFÍA</span><span class="dato-val" style="font-size:0.82rem">${p.estrato}</span></div>
+      <div class="dato-row"><span class="dato-label">NIVEL FREÁTICO (NAF)</span><span class="dato-val">${p.naf} m</span></div>
+      <div class="dato-row"><span class="dato-label">CAP. DE CARGA</span><span class="dato-val">${p.cap} kg/cm²</span></div>
+      <div class="dato-row"><span class="dato-label">RIESGO GEOTÉCNICO</span><span class="dato-val"><span class="riesgo-badge ${getRiesgoClass(p.riesgo)}">${p.riesgo}</span></span></div>
+      <div class="dato-row"><span class="dato-label">CIMENTACIÓN RECOMENDADA</span><span class="dato-val" style="font-size:0.82rem">${p.cim}</span></div>
+      <div class="dato-row"><span class="dato-label">COSTO ESTIMADO</span><span class="dato-val" style="color:var(--verde-dato)">${p.costo}</span></div>
+    </div>`;
+}
+
+// ========== COLONIAS ==========
+const COLONIAS_DATA = [
+  {n:'Centro Histórico',suelo:'Relleno/Arcilla',riesgo:'Alto',naf:2.0,prof:8,cim:'Pilotes o losa',comp:45,costo:'$60,000–$100,000'},
+  {n:'Altabrisa',suelo:'Caliza blanda',riesgo:'Bajo',naf:5.5,prof:4,cim:'Zapata corrida',comp:78,costo:'$18,000–$35,000'},
+  {n:'Montejo',suelo:'Arcilla/Relleno',riesgo:'Alto',naf:2.5,prof:9,cim:'Losa',comp:42,costo:'$55,000–$90,000'},
+  {n:'García Ginerés',suelo:'Arcilla blanda',riesgo:'Alto',naf:2.2,prof:8,cim:'Pilotes cortos',comp:40,costo:'$58,000–$95,000'},
+  {n:'Pensiones',suelo:'Arcilla/Relleno',riesgo:'Medio',naf:3.0,prof:7,cim:'Mejoramiento+zapata',comp:55,costo:'$35,000–$65,000'},
+  {n:'Chuburná Puerto',suelo:'Arena costera',riesgo:'Alto',naf:1.2,prof:12,cim:'Pilotes de fricción',comp:35,costo:'$70,000–$120,000'},
+  {n:'San Damián',suelo:'Caliza blanda',riesgo:'Bajo',naf:5.0,prof:4,cim:'Zapata aislada',comp:80,costo:'$15,000–$30,000'},
+  {n:'Dzityá',suelo:'Caliza dura',riesgo:'Bajo',naf:6.5,prof:3,cim:'Superficial',comp:90,costo:'$12,000–$25,000'},
+  {n:'Vergel III',suelo:'Arcilla blanda',riesgo:'Medio',naf:3.2,prof:7,cim:'Zapata reforzada',comp:58,costo:'$30,000–$60,000'},
+  {n:'Gran Patio',suelo:'Caliza/Arcilla',riesgo:'Medio',naf:4.0,prof:6,cim:'Zapata corrida',comp:68,costo:'$22,000–$45,000'},
+  {n:'Las Américas',suelo:'Caliza blanda',riesgo:'Bajo',naf:5.2,prof:4,cim:'Zapata aislada',comp:76,costo:'$16,000–$32,000'},
+  {n:'Residencial Pensiones',suelo:'Arcilla firme',riesgo:'Medio',naf:3.5,prof:7,cim:'Zapata corrida',comp:62,costo:'$28,000–$55,000'},
+  {n:'Itzimná',suelo:'Arcilla blanda',riesgo:'Alto',naf:2.0,prof:9,cim:'Losa o pilotes',comp:44,costo:'$52,000–$85,000'},
+  {n:'Canaán',suelo:'Caliza/Sascab',riesgo:'Bajo',naf:5.8,prof:4,cim:'Zapata aislada',comp:82,costo:'$14,000–$28,000'},
+  {n:'Buenavista',suelo:'Relleno heterogéneo',riesgo:'Alto',naf:2.8,prof:10,cim:'Mejoramiento+pilotes',comp:38,costo:'$65,000–$110,000'},
+  {n:'Francisco de Montejo',suelo:'Caliza blanda',riesgo:'Bajo',naf:5.5,prof:4,cim:'Zapata corrida',comp:79,costo:'$16,000–$32,000'},
+  {n:'Colonia Yucatán',suelo:'Arcilla con grava',riesgo:'Medio',naf:3.0,prof:7,cim:'Zapata reforzada',comp:60,costo:'$28,000–$52,000'},
+  {n:'Xcumpich',suelo:'Arcilla/Relleno',riesgo:'Alto',naf:2.4,prof:9,cim:'Losa',comp:46,costo:'$50,000–$82,000'},
+  {n:'Santa Ana',suelo:'Arcilla blanda',riesgo:'Alto',naf:1.8,prof:10,cim:'Pilotes hincados',comp:40,costo:'$58,000–$95,000'},
+  {n:'Nuevo Yucatán',suelo:'Caliza blanda',riesgo:'Bajo',naf:5.0,prof:5,cim:'Zapata corrida',comp:75,costo:'$18,000–$36,000'},
+  {n:'Lakin',suelo:'Caliza/Arcilla',riesgo:'Bajo',naf:5.5,prof:5,cim:'Zapata aislada',comp:77,costo:'$16,000–$30,000'},
+  {n:'Caucel',suelo:'Arcilla/Relleno',riesgo:'Medio',naf:2.8,prof:8,cim:'Mejoramiento+zapata',comp:52,costo:'$32,000–$60,000'},
+  {n:'Ciudad Caucel',suelo:'Caliza blanda',riesgo:'Bajo',naf:5.0,prof:5,cim:'Zapata corrida',comp:74,costo:'$18,000–$35,000'},
+  {n:'Sambulá',suelo:'Caliza dura',riesgo:'Bajo',naf:7.0,prof:3,cim:'Superficial',comp:88,costo:'$12,000–$22,000'},
+  {n:'Temozón Norte',suelo:'Caliza/Sascab',riesgo:'Bajo',naf:6.0,prof:4,cim:'Zapata aislada',comp:85,costo:'$13,000–$26,000'},
+  {n:'Santa Rosa',suelo:'Arcilla blanda',riesgo:'Medio',naf:3.0,prof:7,cim:'Zapata corrida',comp:56,costo:'$30,000–$58,000'},
+  {n:'Cholul',suelo:'Caliza blanda',riesgo:'Bajo',naf:5.5,prof:4,cim:'Zapata corrida',comp:78,costo:'$15,000–$30,000'},
+  {n:'Komchén',suelo:'Caliza dura',riesgo:'Bajo',naf:6.8,prof:3,cim:'Superficial',comp:90,costo:'$11,000–$22,000'},
+  {n:'Hunucmá',suelo:'Arcilla/Arena',riesgo:'Medio',naf:2.5,prof:8,cim:'Zapata mejorada',comp:55,costo:'$32,000–$62,000'},
+  {n:'Tixkokob',suelo:'Caliza blanda',riesgo:'Bajo',naf:5.0,prof:5,cim:'Zapata corrida',comp:76,costo:'$16,000–$30,000'},
+  {n:'Mérida Sur',suelo:'Arcilla con grava',riesgo:'Medio',naf:3.5,prof:7,cim:'Zapata reforzada',comp:63,costo:'$26,000–$50,000'},
+  {n:'Mérida Oriente',suelo:'Arcilla blanda',riesgo:'Alto',naf:2.8,prof:9,cim:'Pilotes cortos',comp:47,costo:'$48,000–$80,000'}
+];
+
+let coloniasPagina = 1;
+const COLONIAS_POR_PAG = 12;
+let coloniasVisibles = [...COLONIAS_DATA];
+
+function getRiesgoBarColor(r) { return r==='Bajo'?'var(--verde-dato)':r==='Medio'?'var(--amarillo-alerta)':'var(--rojo-riesgo)'; }
+
+function renderColonias() {
+  const start = (coloniasPagina-1)*COLONIAS_POR_PAG;
+  const page = coloniasVisibles.slice(start, start+COLONIAS_POR_PAG);
+  const grid = document.getElementById('colonias-grid');
+  document.getElementById('colonias-count').textContent = `Mostrando ${Math.min(start+1,coloniasVisibles.length)}–${Math.min(start+COLONIAS_POR_PAG,coloniasVisibles.length)} de ${coloniasVisibles.length} colonias`;
+  grid.innerHTML = page.map(c => `
+    <div class="glass-card colonia-card">
+      <div class="colonia-nombre">${c.n}</div>
+      <div class="colonia-datos">
+        <div class="colonia-dato">SUELO<strong>${c.suelo}</strong></div>
+        <div class="colonia-dato">RIESGO<strong><span class="riesgo-badge ${getRiesgoClass(c.riesgo)}">${c.riesgo}</span></strong></div>
+        <div class="colonia-dato">NAF<strong>${c.naf} m</strong></div>
+        <div class="colonia-dato">PROF. RECOM.<strong>${c.prof} m</strong></div>
+        <div class="colonia-dato">CIMENTACIÓN<strong>${c.cim}</strong></div>
+        <div class="colonia-dato">COSTO EST.<strong style="color:var(--verde-dato);font-size:0.72rem">${c.costo}</strong></div>
+      </div>
+      <div class="colonia-bar"><div class="colonia-bar-fill" style="width:${c.comp}%; background:${getRiesgoBarColor(c.riesgo)}"></div></div>
+      <div style="font-family:monospace;font-size:0.6rem;color:var(--texto-secundario);margin-top:3px">Compactación: ${c.comp}%</div>
+    </div>`).join('');
+  renderPaginado();
+}
+
+function renderPaginado() {
+  const total = Math.ceil(coloniasVisibles.length / COLONIAS_POR_PAG);
+  const pag = document.getElementById('colonias-paginado');
+  pag.innerHTML = '';
+  for (let i=1; i<=total; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'pag-btn' + (i===coloniasPagina?' active':'');
+    btn.textContent = i;
+    btn.onclick = () => { coloniasPagina=i; renderColonias(); };
+    pag.appendChild(btn);
+  }
+}
+
+function filtrarColonias() {
+  const q = document.getElementById('colonias-search').value.toLowerCase();
+  const r = document.getElementById('filter-riesgo').value;
+  coloniasVisibles = COLONIAS_DATA.filter(c => c.n.toLowerCase().includes(q) && (r==='' || c.riesgo===r));
+  coloniasPagina = 1;
+  renderColonias();
+}
+filtrarColonias();
+
+// ========== ESTRATIGRAFÍA ==========
+const ESTRATOS = [
+  { nombre:'Suelo Vegetal/Relleno', color:'#8B5E3C', h:60, profI:0, profF:1.5, desc:'Material superficial, alta compresibilidad. No apto como base.', params:{tipo:'Relleno',n_spt:'0–5',gamma:'14–16 kN/m³'} },
+  { nombre:'Arcilla Blanda', color:'#C4A882', h:100, profI:1.5, profF:4.5, desc:'Arcilla de alta plasticidad, muy compresible. Característica del centro.', params:{tipo:'CH',n_spt:'2–8',wL:'60–90%',gamma:'16–18 kN/m³'} },
+  { nombre:'Arcilla con Grava', color:'#6B8FAB', h:90, profI:4.5, profF:7.5, desc:'Transición, resistencia media.', params:{tipo:'CL-GC',n_spt:'8–20',gamma:'18–20 kN/m³'} },
+  { nombre:'Caliza Blanda (Sascab)', color:'#E8D5B7', h:110, profI:7.5, profF:12.5, desc:'Sascab, base óptima para cimentaciones.', params:{tipo:'Caliza',n_spt:'20–40',gamma:'18–21 kN/m³'} },
+  { nombre:'Caliza Dura (Roca)', color:'#9FAAB5', h:110, profI:12.5, profF:18.0, desc:'Roca compacta, alta capacidad.', params:{tipo:'Roca',n_spt:'Rechazo',gamma:'22–25 kN/m³'} }
+];
+
+let selectedLayer = -1;
+const svgEstrat = document.getElementById('estrat-svg');
+const svgW = 700, svgH = 600, barX = 220, barW = 200;
+
+function drawEstratigrafía() {
+  const totalH = ESTRATOS.reduce((s,e)=>s+e.h, 0);
+  const scaleY = (svgH - 60) / totalH;
+  let y = 40;
+  svgEstrat.innerHTML = '';
+  const bg = document.createElementNS('http://www.w3.org/2000/svg','rect'); bg.setAttribute('width',svgW); bg.setAttribute('height',svgH); bg.setAttribute('fill','#050810'); svgEstrat.appendChild(bg);
+  const nafY = 40 + (5.5/18)*(svgH-60);
+  const nafLine = document.createElementNS('http://www.w3.org/2000/svg','line');
+  nafLine.setAttribute('x1',barX); nafLine.setAttribute('y1',nafY); nafLine.setAttribute('x2',barX+barW); nafLine.setAttribute('y2',nafY);
+  nafLine.setAttribute('stroke','#4A9FD4'); nafLine.setAttribute('stroke-width','2'); nafLine.setAttribute('stroke-dasharray','6 3');
+  const nafLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+  nafLabel.setAttribute('x',barX+barW+6); nafLabel.setAttribute('y',nafY+4); nafLabel.setAttribute('fill','#4A9FD4'); nafLabel.setAttribute('font-family','monospace'); nafLabel.setAttribute('font-size','9');
+  nafLabel.textContent = 'NAF 5.5m';
+  svgEstrat.appendChild(nafLine); svgEstrat.appendChild(nafLabel);
+  for (let d=0;d<=18;d+=2) {
+    const sy = 40 + (d/18)*(svgH-60);
+    const tick = document.createElementNS('http://www.w3.org/2000/svg','line');
+    tick.setAttribute('x1',barX+barW+20); tick.setAttribute('y1',sy); tick.setAttribute('x2',barX+barW+26); tick.setAttribute('y2',sy);
+    tick.setAttribute('stroke','#4A9FD4'); tick.setAttribute('stroke-width','1');
+    const tlabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+    tlabel.setAttribute('x',barX+barW+30); tlabel.setAttribute('y',sy+4); tlabel.setAttribute('fill','#9FAAB5'); tlabel.setAttribute('font-family','monospace'); tlabel.setAttribute('font-size','9');
+    tlabel.textContent = d+'m'; svgEstrat.appendChild(tick); svgEstrat.appendChild(tlabel);
+  }
+  ESTRATOS.forEach((e,i) => {
+    const layH = e.h * scaleY;
+    const isSelected = selectedLayer === i;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x',barX); rect.setAttribute('y',y); rect.setAttribute('width',barW); rect.setAttribute('height',layH);
+    rect.setAttribute('fill',e.color); rect.setAttribute('opacity', isSelected ? '1' : '0.75');
+    rect.setAttribute('stroke', isSelected ? '#4A9FD4' : 'rgba(255,255,255,0.1)'); rect.setAttribute('stroke-width', isSelected ? '2' : '1');
+    rect.style.cursor='pointer'; rect.addEventListener('click',()=>selectLayer(i));
+    svgEstrat.appendChild(rect);
+    const sep = document.createElementNS('http://www.w3.org/2000/svg','line');
+    sep.setAttribute('x1',barX); sep.setAttribute('y1',y+layH); sep.setAttribute('x2',barX+barW); sep.setAttribute('y2',y+layH);
+    sep.setAttribute('stroke','rgba(255,255,255,0.2)'); sep.setAttribute('stroke-width','1');
+    svgEstrat.appendChild(sep);
+    const dLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+    dLabel.setAttribute('x',barX-8); dLabel.setAttribute('y',y+4); dLabel.setAttribute('fill','#9FAAB5'); dLabel.setAttribute('font-family','monospace'); dLabel.setAttribute('font-size','9'); dLabel.setAttribute('text-anchor','end');
+    dLabel.textContent = e.profI.toFixed(1)+'m'; svgEstrat.appendChild(dLabel);
+    if (layH > 20) {
+      const nLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+      nLabel.setAttribute('x',barX+8); nLabel.setAttribute('y',y+layH/2+4); nLabel.setAttribute('fill', isSelected ? '#fff' : 'rgba(255,255,255,0.7)');
+      nLabel.setAttribute('font-family','monospace'); nLabel.setAttribute('font-size','9'); nLabel.textContent = e.nombre; svgEstrat.appendChild(nLabel);
+    }
+    y += layH;
+  });
+}
+
+function selectLayer(i) {
+  selectedLayer = i;
+  drawEstratigrafía();
+  const e = ESTRATOS[i];
+  document.getElementById('estrat-detail').innerHTML = `
+    <h4 style="color:${e.color}">${e.nombre} (${e.profI}m – ${e.profF}m)</h4>
+    <p>${e.desc}</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-top:0.8rem">
+      ${Object.entries(e.params).map(([k,v])=>`<div style="background:rgba(26,58,92,0.2);padding:0.5rem;border-radius:2px;font-family:monospace;font-size:0.68rem"><span style="color:var(--texto-secundario);display:block">${k.toUpperCase()}</span><span style="color:var(--azul-glow)">${v}</span></div>`).join('')}
+    </div>`;
+  renderEstratLista();
+}
+
+function renderEstratLista() {
+  const list = document.getElementById('estrat-layers-list');
+  list.innerHTML = ESTRATOS.map((e,i)=>`
+    <div class="estrat-layer ${selectedLayer===i?'glass-card':''}" onclick="selectLayer(${i})" style="border-left:3px solid ${e.color}">
+      <div class="layer-bar"><div class="layer-color" style="height:${Math.max(20, e.h/5)}px; background:${e.color}"></div>
+      <div><div class="layer-name">${e.nombre}</div><div class="layer-depth">${e.profI}–${e.profF} m</div></div></div>
+    </div>`).join('');
+}
+drawEstratigrafía();
+renderEstratLista();
+</script>
+</body>
+</html>

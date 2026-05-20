@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Banco Geotécnico Yucatán | Datos Abiertos</title>
+<style>
+
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* BODY */
+body {
+    font-family: 'Segoe UI', Roboto, system-ui, 'Helvetica Neue', sans-serif;
+    background: #f4f9fe;
+    color: #0a2a44;
+    scroll-behavior: smooth;
+}
+
+/* HERO */
+.hero {
+    min-height: 100vh;
+    background: linear-gradient(125deg, rgba(10, 35, 55, 0.92), rgba(20, 55, 85, 0.88)), 
+    url('https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&w=1600');
+    background-size: cover;
+    background-position: center 30%;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 1.5rem;
+}
+
+.hero h1 {
+    font-size: 2.8rem;
+    max-width: 850px;
+    font-weight: 700;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+
+.hero p {
+    margin-top: 1rem;
+    font-size: 1.25rem;
+    max-width: 700px;
+    opacity: 0.9;
+}
+
+.btn {
+    margin-top: 2rem;
+    padding: 0.9rem 2.2rem;
+    background: #2aa9e0;
+    color: white;
+    font-weight: bold;
+    border-radius: 40px;
+    text-decoration: none;
+    transition: 0.25s;
+    display: inline-block;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+}
+.btn:hover {
+    background: #1e7fb3;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 22px rgba(0,0,0,0.2);
+}
+
+/* MENÚ DENTRO DEL HERO: Inicio + los 3 botones (estudios, sondeos, geología) */
+.menu-hero {
+    margin-top: 2.2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.menu-hero a {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(4px);
+    border: 2px solid #2aa9e0;
+    padding: 0.7rem 1.6rem;
+    border-radius: 40px;
+    text-decoration: none;
+    color: white;
+    font-weight: 600;
+    transition: 0.2s;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+.menu-hero a:hover {
+    background: #2aa9e0;
+    color: #0a1c2c;
+    transform: scale(1.03);
+    border-color: white;
+}
+
+/* secciones generales */
+section {
+    padding: 4rem 6%;
+}
+
+/* Títulos */
+h2 {
+    font-size: 1.9rem;
+    margin-bottom: 1.5rem;
+    color: #0f3b5f;
+    border-left: 6px solid #2aa9e0;
+    padding-left: 1rem;
+}
+h3 {
+    font-size: 1.4rem;
+    margin: 1.2rem 0 0.8rem 0;
+    color: #1e4a76;
+}
+p {
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    color: #1e2f3e;
+}
+
+/* Tarjetas generales */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem;
+    margin: 2rem 0;
+}
+.card {
+    background: white;
+    padding: 1.8rem;
+    border-radius: 28px;
+    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.08);
+    transition: all 0.25s ease;
+    border: 1px solid rgba(42, 169, 224, 0.2);
+}
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 32px -12px rgba(0, 32, 64, 0.18);
+    border-color: #2aa9e0;
+}
+
+/* explorador mejorado (pestañas internas) */
+.explorer-panel {
+    background: #ffffffdd;
+    backdrop-filter: blur(2px);
+    border-radius: 2rem;
+    margin-top: 1.5rem;
+    padding: 0.5rem;
+}
+.explorer-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-bottom: 2px solid #cbdde9;
+    padding-bottom: 0.6rem;
+    margin-bottom: 2rem;
+}
+.tab-btn {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 0.75rem 1.8rem;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: 0.2s;
+    color: #2c5a7a;
+    font-family: inherit;
+}
+.tab-btn.active {
+    background: #2aa9e0;
+    color: white;
+    box-shadow: 0 5px 12px rgba(42,169,224,0.3);
+}
+.tab-btn:not(.active):hover {
+    background: #e2f0fa;
+    color: #0c4e6e;
+}
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+.tab-content.active-content {
+    display: block;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+.data-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.data-item {
+    background: #f8fbfe;
+    border-radius: 1.2rem;
+    padding: 1rem 1.5rem;
+    border-left: 8px solid #2aa9e0;
+    transition: 0.1s;
+}
+.data-item strong {
+    color: #134b73;
+    font-size: 1.05rem;
+}
+.badge {
+    background: #e1f0fa;
+    padding: 0.2rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-left: 0.75rem;
+    color: #155f8a;
+}
+.muestra-geo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.geo-card {
+    background: #eef3fc;
+    padding: 1rem;
+    border-radius: 1.2rem;
+    flex: 1;
+    min-width: 180px;
+}
+
+/* SECCIÓN DE INICIO PRINCIPAL (solo texto, pero completa y atractiva) */
+.inicio-principal {
+    background: white;
+    border-radius: 2rem;
+    margin: 2rem 5% 3rem 5%;
+    padding: 3rem 2.5rem;
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.08);
+    text-align: center;
+}
+.inicio-principal h2 {
+    border-left: none;
+    text-align: center;
+    font-size: 2.2rem;
+    color: #155f8a;
+    margin-bottom: 1rem;
+}
+.inicio-principal .descripcion-grande {
+    font-size: 1.2rem;
+    max-width: 850px;
+    margin: 1.2rem auto;
+    color: #2c5a7a;
+    line-height: 1.5;
+}
+.inicio-principal .objetivos {
+    background: #eef6fc;
+    border-radius: 2rem;
+    padding: 1.8rem;
+    margin-top: 2rem;
+    text-align: left;
+}
+.objetivos h3 {
+    color: #0f3b5f;
+    margin-bottom: 1rem;
+}
+.objetivos ul {
+    list-style: none;
+    padding: 0;
+}
+.objetivos li {
+    padding: 0.6rem 0;
+    padding-left: 1.8rem;
+    position: relative;
+    font-weight: 500;
+}
+.objetivos li::before {
+    content: "✓";
+    color: #2aa9e0;
+    font-weight: bold;
+    position: absolute;
+    left: 0;
+}
+.impacto-resumen {
+    margin-top: 2rem;
+    background: #f0f6fa;
+    border-radius: 1.5rem;
+    padding: 1rem;
+    font-style: normal;
+    font-weight: 500;
+}
+
+/* Ocultar/mostrar wrappers */
+.explorador-wrapper {
+    transition: all 0.2s ease;
+}
+
+footer {
+    background: #0a1c2c;
+    color: #cee4f5;
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.9rem;
+}
+.btn-top {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: #2aa9e0;
+    color: black;
+    font-size: 1.4rem;
+    padding: 12px 18px;
+    border-radius: 50%;
+    text-decoration: none;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.25);
+    transition: 0.2s;
+    font-weight: bold;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-top:hover {
+    background: #ffc107;
+    color: #0a2a44;
+    transform: scale(1.08);
+}
+
+@media (max-width: 750px) {
+    .hero h1 { font-size: 2rem; }
+    .inicio-principal { padding: 2rem 1.5rem; margin: 1rem 4%; }
+    .tab-btn { padding: 0.5rem 1.2rem; font-size: 0.9rem; }
+    .menu-hero a { padding: 0.4rem 1rem; font-size: 0.85rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- PORTADA con menú hero: Inicio + 3 botones -->
+<div class="hero">
+    <h1>Banco Digital de Información Geotécnica</h1>
+    <p>Plataforma de datos abiertos para el análisis del subsuelo kárstico en el estado de Yucatán.</p>
+    
+    <div class="menu-hero">
+        <a id="btn-inicio-principal" class="menu-link-inicio" style="background:#2aa9e0; color:#0a1c2c; border-color:white;">🏠 Inicio</a>
+        <!-- Botón de Mecánica de Suelos -> MECASUELOS.html -->
+        <a id="btn-mecasuelos" class="menu-link">Estudios de mecánica de suelos</a>
+        <!-- Botón de Sondeos -> SONDEOS.html -->
+        <a id="btn-sondeos" class="menu-link">Sondeos</a>
+        <!-- Botón de Información Geológica -> INFOGEO.html -->
+        <a id="btn-infogeo" class="menu-link">Información geológica local</a>
+    </div>
+    
+    <!-- Botón EXPLORAR PROYECTO -->
+    <a href="#" id="btn-explorar" class="btn">✨ Explorar proyecto ✨</a>
+</div>
+
+<!-- ========== SECCIÓN DE INICIO LIMPIA (INFO PRINCIPAL SIN EXPLORADOR, PERO COMPLETA) ========== -->
+<section id="seccion-inicio-principal" class="inicio-principal" style="scroll-margin-top: 90px;">
+    <h2>📋 Banco Digital de Información Geotécnica</h2>
+    <div class="descripcion-grande">
+        <p>Plataforma abierta donde se concentran <strong>estudios de mecánica de suelos, sondeos e información geológica local</strong>, con el objetivo de reducir costos en proyectos futuros de infraestructura en Yucatán.</p>
+        <p style="margin-top: 1rem;">Accede a datos confiables para mitigar riesgos en suelos kársticos y optimizar el diseño de cimentaciones.</p>
+    </div>
+    
+    <div class="objetivos">
+        <h3>🎯 Objetivos del Banco Digital</h3>
+        <ul>
+            <li>Centralizar información geotécnica y geológica del estado de Yucatán.</li>
+            <li>Reducir costos de exploración en proyectos futuros hasta en un 35%.</li>
+            <li>Mitigar riesgos estructurales por cavernas, cenotes y suelos expansivos.</li>
+            <li>Fomentar la colaboración entre ingenieros, consultores y dependencias gubernamentales.</li>
+        </ul>
+    </div>
+    
+    <div class="impacto-resumen">
+        💡 <strong>Impacto esperado:</strong> Reducción de sobrecostos por imprevistos geológicos y optimización de cimentaciones en el sector construcción.
+    </div>
+</section>
+
+<!-- ========== SECCIÓN EXPLORAR PROYECTO (contenido completo, oculta al inicio) ========== -->
+<div id="explorador-wrapper" class="explorador-wrapper" style="display: none;">
+    <section id="explorador-moderno" style="background: #ffffff; border-radius: 2rem; margin: 1rem 5% 3rem 5%; box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1); padding: 2rem 2rem;">
+        <h2 style="border-left: 6px solid #ffb347; margin-bottom: 1rem;">🔍 Explorar base de datos geotécnica</h2>
+        <p style="margin-bottom: 1.8rem;">Accede a información clave: estudios de mecánica de suelos, sondeos de perforación y datos geológicos locales. Cada sección incluye ejemplos prácticos que demuestran el impacto en reducción de costos.</p>
+        
+        <div class="explorer-panel">
+            <div class="explorer-tabs">
+                <button class="tab-btn active" data-tab="estudio-tab">📋 Estudios de mecánica de suelos</button>
+                <button class="tab-btn" data-tab="sondeos-explorer-tab">⛏️ Sondeos</button>
+                <button class="tab-btn" data-tab="info-geologica-tab">🗺️ Información geológica local</button>
+            </div>
+            
+            <!-- Estudios -->
+            <div id="estudio-tab" class="tab-content active-content">
+                <div class="data-list">
+                    <div class="data-item">
+                        <strong>🏗️ Estudio Centro de Convenciones Mérida</strong> <span class="badge">SPT, N60, capacidad de carga</span>
+                        <p>Capacidad admisible: 2.8 kg/cm² · Arcilla limosa alta compresibilidad · Recomendación: pilotaje controlado por cavernas. <strong>Impacto económico:</strong> reducción del 18% en cimentación.</p>
+                    </div>
+                    <div class="data-item">
+                        <strong>🧱 Estudio Anillo Periférico Tramo 4</strong> <span class="badge">Ensayo triaxial, cohesión</span>
+                        <p>Ángulo fricción: 29° · cohesión efectiva: 0.32 kg/cm² · lentes de yeso detectados. Solución: compactación dinámica + geotextil, ahorro estimado 22% en sobrecarga.</p>
+                    </div>
+                    <div class="data-item">
+                        <strong>📐 Estudio malecón Progreso (suelos expansivos)</strong> <span class="badge">Expansividad media</span>
+                        <p>Humedad natural: 34% · Límite líquido 68% · Potencial de expansión moderado → reemplazo de 60cm con material granular. Costos evitados por fallas: ~1.2M MXN.</p>
+                    </div>
+                    <div class="data-item">
+                        <strong>🪨 Zona kárstica norte – estudio de problemáticos</strong>
+                        <p>Oquedades y dolinas en 4 sondeos. Inyección de lechada + losa de compensación → ahorro del 23% vs sobrecimentación tradicional, con datos geotécnicos de referencia.</p>
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem; background:#eaf5ff; border-radius: 1.5rem; padding: 0.8rem 1.2rem;">
+                    📊 <strong>Impacto del banco digital:</strong> Reducción de costos exploratorios hasta 35% al reutilizar estudios previos, acelerando proyectos de infraestructura.
+                </div>
+            </div>
+            
+            <!-- Sondeos -->
+            <div id="sondeos-explorer-tab" class="tab-content">
+                <div class="data-list">
+                    <div class="data-item">
+                        <strong>📍 S-102 | Umán, Yucatán</strong> <span class="badge">prof. 22m</span>
+                        <p>Estratos: Relleno arcilloso (0-2.5m), caliza fracturada (2.5-14m), caverna parcial (14-16m), roca sana N>80. Nivel freático a 7.8m – recomendación: zapatas aisladas con sistema de subdrenaje.</p>
+                    </div>
+                    <div class="data-item">
+                        <strong>📍 S-045 | Tizimín (oriente)</strong> <span class="badge">Sondeo mixto rotopercusión</span>
+                        <p>RQD promedio 42% · cavidades pequeñas entre 12 y 18m. Registro litológico detallado disponible. Solución: pilotaje de fricción y control de cavernas.</p>
+                    </div>
+                    <div class="data-item">
+                        <strong>📍 S-078 | Valladolid – Chemax</strong> <span class="badge">muestreo inalterado</span>
+                        <p>Limo arenoso alta compresibilidad, relleno de cenote fósil de 6.3m de espesor. Columna de grava como medida de mejora de suelo, ahorro en cimentación profunda.</p>
+                    </div>
+                    <div class="data-item">
+                        <strong>📁 Catálogo de sondeos (350+ registros)</strong>
+                        <p>Datos SPT, clasificación SUCS, perfiles estratigráficos y registros fotográficos disponibles para consulta pública. Reducción de sobrecostos por exploración duplicada.</p>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem; background:#eef2fa; border-radius: 1rem; padding: 0.8rem 1rem;">
+                    💡 <strong>Valor añadido:</strong> al acceder a sondeos cercanos, las empresas constructoras ahorran hasta $90,000 MXN por proyecto en campañas de campo.
+                </div>
+            </div>
+            
+            <!-- Geología local -->
+            <div id="info-geologica-tab" class="tab-content">
+                <div class="muestra-geo">
+                    <div class="geo-card">
+                        <h3>🏞️ Geomorfología kárstica</h3>
+                        <p>Yucatán: calizas terciarias, alta disolución, presencia de cenotes, rejolladas y túneles subterráneos. Riesgos de colapso en zonas urbanas no planificadas. Estrategias: mapeo de peligrosidad.</p>
+                    </div>
+                    <div class="geo-card">
+                        <h3>📄 Mapa geológico 1:250k</h3>
+                        <p>Unidades litoestratigráficas: Carrillo Puerto, Ignacio, Chichén Itzá. Alto fracturamiento secundario. Recomendación: usar geofísica (ERT) para detectar cavernas someras.</p>
+                    </div>
+                </div>
+                <div class="data-item" style="margin-top: 1rem;">
+                    <strong>🕳️ Zonificación de hundimientos y vulnerabilidad:</strong> Áreas críticas en Mérida, Kanasín, Progreso y Ticul. Banco digital incorpora capas de riesgo geológico para planeación urbana.
+                </div>
+                <div class="data-item">
+                    <strong>💧 Nivel freático superficial:</strong> entre 4 y 12 metros de profundidad, influencia directa en cimentaciones y sistemas de drenaje. Acuífero kárstico altamente permeable.
+                </div>
+                <div class="geo-card" style="margin-top: 1rem;">
+                    <span>📌 <strong>Construcción en suelos problemáticos:</strong> Estrategias recomendadas: losa postensada, inyección de lechada, geopolímeros y monitoreo microgravimétrico. Casos de éxito documentados.</span>
+                </div>
+                <div class="data-item">
+                    <strong>📎 Base de datos geológica abierta:</strong> 45 mapas temáticos, informes de peligrosidad por dolinas, estudios de permeabilidad y modelado 3D de cavidades.
+                </div>
+            </div>
+        </div>
+        <div style="margin-top: 2rem; background: #eef2fa; border-radius: 2rem; padding: 1rem; text-align: center;">
+            🌟 <strong>Impacto clave:</strong> Acceso libre a +120 estudios de mecánica, +230 sondeos geotécnicos y mapas de unidades kársticas. Reducción de costos exploratorios hasta 40%.
+        </div>
+    </section>
+</div>
+
+<footer>
+    <p>© 2026 Ingeniería Civil | Banco Digital de Información Geotécnica Yucatán · Datos abiertos para reducción de costos</p>
+</footer>
+
+<a href="#" class="btn-top">⬆</a>
+
+<script>
+    // Elementos clave
+    const exploradorContainer = document.getElementById('explorador-wrapper');
+    const btnExplorar = document.getElementById('btn-explorar');
+    const btnInicio = document.getElementById('btn-inicio-principal');
+    const seccionInicio = document.getElementById('seccion-inicio-principal');
+    
+    // Botones de navegación
+    const btnMecasuelos = document.getElementById('btn-mecasuelos');
+    const btnSondeos = document.getElementById('btn-sondeos');
+    const btnInfogeo = document.getElementById('btn-infogeo');
+
+    // Al cargar: mostrar inicio completo y ocultar explorador
+    if(exploradorContainer) exploradorContainer.style.display = 'none';
+    if(seccionInicio) seccionInicio.style.display = 'block';
+    
+    // Botón EXPLORAR PROYECTO: oculta la sección de inicio y muestra el explorador completo
+    if(btnExplorar) {
+        btnExplorar.addEventListener('click', function(e) {
+            e.preventDefault();
+            if(seccionInicio) seccionInicio.style.display = 'none';
+            if(exploradorContainer) exploradorContainer.style.display = 'block';
+            setTimeout(() => {
+                if(exploradorContainer) {
+                    exploradorContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 60);
+        });
+    }
+    
+    // Botón INICIO: vuelve a mostrar la sección de inicio y oculta explorador
+    if(btnInicio) {
+        btnInicio.addEventListener('click', function(e) {
+            e.preventDefault();
+            if(seccionInicio) seccionInicio.style.display = 'block';
+            if(exploradorContainer) exploradorContainer.style.display = 'none';
+            seccionInicio.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+    
+    // =============================================================
+    // CONFIGURACIÓN DE LOS 3 BOTONES DE NAVEGACIÓN
+    // =============================================================
+    // 1. Estudios de mecánica de suelos -> MECASUELOS.html
+    if(btnMecasuelos) {
+        btnMecasuelos.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = "MECASUELOS.html";
+        });
+    }
+    
+    // 2. Sondeos -> SONDEOS.html
+    if(btnSondeos) {
+        btnSondeos.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = "SONDEOS.html";
+        });
+    }
+    
+    // 3. Información geológica local -> INFOGEO.html
+    if(btnInfogeo) {
+        btnInfogeo.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = "INFOGEO.html";
+        });
+    }
+    
+    // Pestañas internas del explorador
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contents = document.querySelectorAll('.tab-content');
+    
+    function activateTab(tabId) {
+        contents.forEach(content => {
+            content.classList.remove('active-content');
+        });
+        const activeContent = document.getElementById(tabId);
+        if(activeContent) activeContent.classList.add('active-content');
+        
+        tabs.forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.getAttribute('data-tab') === tabId) {
+                btn.classList.add('active');
+            }
+        });
+    }
+    
+    tabs.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const tabId = btn.getAttribute('data-tab');
+            if(tabId) activateTab(tabId);
+        });
+    });
+    
+    // Botón volver arriba
+    const topBtn = document.querySelector('.btn-top');
+    if(topBtn) {
+        topBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+</script>
+
+</body>
+</html>
+```

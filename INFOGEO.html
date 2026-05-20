@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGMY — Sistema de Información Geológica de Mérida, Yucatán</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       0. CSS CUSTOM PROPERTIES — TEMA GEOLÓGICO
+    ========================================================= */
+    :root {
+      --col-bg:         #0a0b0d;
+      --col-bg2:        #0e1014;
+      --col-surface:    #13161b;
+      --col-surface2:   #1a1e25;
+      --col-border:     rgba(160, 130, 80, 0.18);
+      --col-border2:    rgba(160, 130, 80, 0.35);
+      --col-sand:       #c8a96e;
+      --col-sand-light: #e0c898;
+      --col-earth:      #8b6538;
+      --col-aquifer:    #3a8fc9;
+      --col-aquifer2:   #1a5f8a;
+      --col-danger:     #c94040;
+      --col-warn:       #c98030;
+      --col-ok:         #3a9060;
+      --col-text:       #d8d0c0;
+      --col-text2:      #8a8278;
+      --col-text3:      #504840;
+      --glow-sand:      0 0 18px rgba(200, 169, 110, 0.35);
+      --glow-aquifer:   0 0 20px rgba(58, 143, 201, 0.4);
+      --radius:         8px;
+      --radius-lg:      16px;
+      --transition:     all 0.28s cubic-bezier(0.4,0,0.2,1);
+      --font-mono:      'Space Mono', monospace;
+      --font-cond:      'Barlow Condensed', sans-serif;
+      --font-body:      'Barlow', sans-serif;
+    }
+
+    /* =========================================================
+       1. RESET & BASE
+    ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--col-bg);
+      color: var(--col-text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      cursor: default;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--col-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--col-earth); border-radius: 3px; }
+    a { color: var(--col-sand); text-decoration: none; transition: var(--transition); }
+    a:hover { color: var(--col-sand-light); }
+
+    /* =========================================================
+       2. CANVAS PARTÍCULAS — FONDO GLOBAL
+    ========================================================= */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    /* =========================================================
+       3. LAYOUT PRINCIPAL
+    ========================================================= */
+    .page-content { position: relative; z-index: 1; }
+    section {
+      padding: 90px 2rem 70px;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--col-aquifer);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::before {
+      content: '';
+      width: 20px; height: 1px;
+      background: var(--col-aquifer);
+    }
+    .section-title {
+      font-family: var(--font-cond);
+      font-size: clamp(30px, 4vw, 48px);
+      font-weight: 700;
+      color: var(--col-sand-light);
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+    .section-sub {
+      font-size: 15px;
+      color: var(--col-text2);
+      max-width: 600px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    /* =========================================================
+       4. COLONIAS (cards)
+    ========================================================= */
+    .colony-controls { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; align-items: center; }
+    .search-box { flex: 1; min-width: 220px; position: relative; }
+    .search-box input {
+      width: 100%;
+      background: var(--col-surface);
+      border: 1px solid var(--col-border);
+      border-radius: var(--radius);
+      padding: 10px 14px 10px 38px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--col-text);
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-box input::placeholder { color: var(--col-text2); }
+    .search-box input:focus { border-color: var(--col-sand); box-shadow: 0 0 0 3px rgba(200,169,110,0.1); }
+    .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--col-text2); pointer-events: none; }
+    .filter-select {
+      background: var(--col-surface);
+      border: 1px solid var(--col-border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--col-text);
+      outline: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-select:focus { border-color: var(--col-aquifer); }
+    .colony-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--col-text2);
+      padding: 10px 14px;
+      background: var(--col-surface2);
+      border-radius: var(--radius);
+      border: 1px solid var(--col-border);
+      white-space: nowrap;
+    }
+    .colony-count span { color: var(--col-sand); font-weight: 700; }
+    #colony-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .colony-card {
+      background: var(--col-surface);
+      border: 1px solid var(--col-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .colony-card:hover { border-color: var(--col-border2); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+    .colony-name { font-family: var(--font-cond); font-size: 17px; font-weight: 700; color: var(--col-sand-light); margin-bottom: 4px; }
+    .colony-zone { font-family: var(--font-mono); font-size: 9px; color: var(--col-text2); letter-spacing: 1.5px; margin-bottom: 14px; }
+    .colony-risk-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: nowrap; }
+    .colony-risk-label { font-family: var(--font-mono); font-size: 9px; color: var(--col-text2); letter-spacing: 1px; width: 55px; flex-shrink: 0; }
+    .colony-risk-track { flex: 1; height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .colony-risk-fill { height: 100%; border-radius: 3px; }
+    .colony-risk-value { font-family: var(--font-mono); font-size: 10px; width: 35px; text-align: right; flex-shrink: 0; }
+    .colony-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--col-border); flex-wrap: wrap; gap: 8px; }
+    .colony-foundation { font-family: var(--font-mono); font-size: 9px; color: var(--col-aquifer); letter-spacing: 1px; }
+    .colony-cavities { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 9px; }
+    .cavity-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--col-warn); }
+    .cavity-dot.active { background: var(--col-danger); box-shadow: 0 0 8px var(--col-danger); }
+    .cavity-dot.none   { background: var(--col-ok); }
+
+    /* Modal colonia */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 2000;
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--col-surface);
+      border: 1px solid var(--col-border2);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--col-text2); cursor: pointer; font-size: 22px; }
+    .modal-close:hover { color: var(--col-sand); }
+    .modal-title { font-family: var(--font-cond); font-size: 26px; font-weight: 700; color: var(--col-sand-light); margin-bottom: 4px; }
+    .modal-sub { font-family: var(--font-mono); font-size: 10px; color: var(--col-text2); margin-bottom: 24px; letter-spacing: 1.5px; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .modal-metric { background: var(--col-surface2); border: 1px solid var(--col-border); border-radius: var(--radius); padding: 12px 14px; }
+    .modal-metric-label { font-family: var(--font-mono); font-size: 9px; color: var(--col-text2); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
+    .modal-metric-value { font-family: var(--font-cond); font-size: 18px; font-weight: 600; color: var(--col-text); }
+    .modal-rec { background: rgba(58,143,201,0.08); border: 1px solid rgba(58,143,201,0.25); border-radius: var(--radius); padding: 14px 16px; font-size: 13px; color: var(--col-text); line-height: 1.6; }
+    .modal-rec strong { color: var(--col-aquifer); font-family: var(--font-cond); font-size: 15px; display: block; margin-bottom: 6px; }
+
+    /* =========================================================
+       5. CENOTES Y CAVERNAS
+    ========================================================= */
+    .cenotes-layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+    .cenotes-list { display: flex; flex-direction: column; gap: 10px; max-height: 480px; overflow-y: auto; padding-right: 4px; }
+    .cenotes-list::-webkit-scrollbar { width: 4px; }
+    .cenotes-list::-webkit-scrollbar-thumb { background: var(--col-earth); border-radius: 2px; }
+    .cenote-item { background: var(--col-surface); border: 1px solid var(--col-border); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; transition: var(--transition); }
+    .cenote-item:hover, .cenote-item.active { border-color: var(--col-aquifer); background: rgba(58,143,201,0.06); }
+    .cenote-item-name { font-family: var(--font-cond); font-size: 15px; font-weight: 700; color: var(--col-sand-light); margin-bottom: 4px; }
+    .cenote-item-meta { display: flex; gap: 12px; font-family: var(--font-mono); font-size: 9px; color: var(--col-text2); letter-spacing: 1px; }
+    .cenote-item-meta span { color: var(--col-aquifer); }
+    #cenotes-canvas {
+      width: 100%;
+      height: 480px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--col-border);
+      display: block;
+    }
+
+    /* =========================================================
+       6. HIDROGEOLOGÍA INTERACTIVA
+    ========================================================= */
+    .hydro-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .hydro-info { display: flex; flex-direction: column; gap: 14px; }
+    .hydro-stat-card { background: var(--col-surface); border: 1px solid var(--col-border); border-radius: var(--radius); padding: 18px; transition: var(--transition); }
+    .hydro-stat-card:hover { border-color: var(--col-border2); box-shadow: var(--glow-aquifer); }
+    .hydro-stat-title { font-family: var(--font-cond); font-size: 14px; font-weight: 600; color: var(--col-text); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .hydro-stat-value { font-family: var(--font-cond); font-size: 30px; font-weight: 700; color: var(--col-aquifer); line-height: 1; }
+    .hydro-stat-unit { font-size: 14px; color: var(--col-text2); font-weight: 400; }
+    .hydro-stat-desc { font-size: 12px; color: var(--col-text2); margin-top: 4px; line-height: 1.5; }
+    #hydro-canvas {
+      width: 100%;
+      height: 420px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--col-border);
+      display: block;
+    }
+
+    /* =========================================================
+       7. HISTORIA GEOLÓGICA — TIMELINE
+    ========================================================= */
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--col-earth) 0%, #7a8060 40%, var(--col-aquifer) 70%, var(--col-aquifer2) 100%);
+    }
+    .timeline-event { position: relative; margin-bottom: 40px; opacity: 0; transform: translateX(-20px); transition: all 0.6s ease; }
+    .timeline-event.visible { opacity: 1; transform: translateX(0); }
+    .timeline-dot { position: absolute; left: -44px; top: 6px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--col-sand); background: var(--col-bg); box-shadow: var(--glow-sand); }
+    .timeline-age { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.5px; color: var(--col-sand); margin-bottom: 6px; }
+    .timeline-title { font-family: var(--font-cond); font-size: 22px; font-weight: 700; color: var(--col-sand-light); margin-bottom: 8px; }
+    .timeline-desc { font-size: 14px; color: var(--col-text2); line-height: 1.7; max-width: 700px; }
+    .timeline-badge { display: inline-block; background: rgba(58,143,201,0.12); border: 1px solid rgba(58,143,201,0.3); border-radius: 4px; padding: 3px 10px; font-family: var(--font-mono); font-size: 10px; color: var(--col-aquifer); margin-top: 10px; }
+
+    /* =========================================================
+       8. RIESGOS GEOLÓGICOS URBANOS + PROTOCOLO MITIGACIÓN
+    ========================================================= */
+    .risks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .risk-card { background: var(--col-surface); border: 1px solid var(--col-border); border-radius: var(--radius-lg); padding: 22px; transition: var(--transition); }
+    .risk-card:hover { transform: translateY(-2px); border-color: var(--col-border2); }
+    .risk-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+    .risk-title { font-family: var(--font-cond); font-size: 18px; font-weight: 700; color: var(--col-sand-light); margin-bottom: 8px; }
+    .risk-desc { font-size: 13px; color: var(--col-text2); line-height: 1.6; margin-bottom: 14px; }
+    .risk-level { display: flex; align-items: center; gap: 10px; }
+    .risk-level-label { font-family: var(--font-mono); font-size: 9px; color: var(--col-text2); letter-spacing: 1px; width: 38px; }
+    .risk-level-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+    .risk-level-fill { height: 100%; border-radius: 2px; }
+
+    .mitigation-block {
+      background: var(--col-surface);
+      border: 1px solid var(--col-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-top: 30px;
+    }
+    .mitigation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .mitigation-card {
+      background: var(--col-surface2);
+      border: 1px solid var(--col-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      transition: var(--transition);
+    }
+    .mitigation-card:hover { border-color: var(--col-border2); transform: translateY(-2px); }
+    .mitigation-title {
+      font-family: var(--font-cond);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--col-sand-light);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mitigation-desc {
+      font-size: 13px;
+      color: var(--col-text2);
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       9. BOTÓN FLOTANTE ÍNDICE
+    ========================================================= */
+    .btn-indice {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1000;
+      background: rgba(15, 20, 25, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--col-aquifer);
+      border-radius: 50px;
+      padding: 0.8rem 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-family: var(--font-cond);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      color: var(--col-sand-light);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+    .btn-indice:hover {
+      background: var(--col-aquifer);
+      color: #ffffff;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(58, 143, 201, 0.5);
+      border-color: var(--col-sand);
+    }
+    .btn-indice .icon {
+      font-size: 1.1rem;
+    }
+
+    /* =========================================================
+       10. REVEAL & RESPONSIVE
+    ========================================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (max-width: 1024px) {
+      .cenotes-layout, .hydro-layout { grid-template-columns: 1fr; }
+      .cenotes-list { max-height: 280px; }
+    }
+    @media (max-width: 768px) {
+      section { padding: 60px 1rem; }
+      .colony-controls { flex-direction: column; align-items: stretch; }
+      .colony-count { text-align: center; }
+      .mitigation-grid { grid-template-columns: 1fr; }
+      .btn-indice { bottom: 1rem; right: 1rem; padding: 0.6rem 1.2rem; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CANVAS FONDO -->
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="page-content">
+
+    <!-- SISTEMA DE COLONIAS DE MÉRIDA -->
+    <section id="colonias">
+      <div class="section-label">Módulo 01 — Base de Datos Urbana</div>
+      <h2 class="section-title">Sistema de Colonias de Mérida</h2>
+      <p class="section-sub">Información geotécnica por colonia: tipo de suelo, profundidad de roca, nivel freático, presencia de cavidades y riesgo geológico.</p>
+
+      <div class="colony-controls">
+        <div class="search-box">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="colony-search" placeholder="Buscar colonia..." oninput="filterColonies()" />
+        </div>
+        <select class="filter-select" id="risk-filter" onchange="filterColonies()">
+          <option value="">Todos los riesgos</option>
+          <option value="alto">Riesgo Alto</option>
+          <option value="medio">Riesgo Medio</option>
+          <option value="bajo">Riesgo Bajo</option>
+        </select>
+        <select class="filter-select" id="zone-filter" onchange="filterColonies()">
+          <option value="">Todas las zonas</option>
+          <option value="norte">Zona Norte</option>
+          <option value="sur">Zona Sur</option>
+          <option value="oriente">Zona Oriente</option>
+          <option value="poniente">Zona Poniente</option>
+          <option value="centro">Zona Centro</option>
+        </select>
+        <div class="colony-count">Mostrando <span id="colony-showing">0</span> de <span id="colony-total">0</span> colonias</div>
+      </div>
+
+      <div id="colony-grid"></div>
+    </section>
+
+    <!-- Modal Colonia -->
+    <div class="modal-overlay" id="colony-modal">
+      <div class="modal">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <div id="modal-content"></div>
+      </div>
+    </div>
+
+    <!-- CENOTES Y SISTEMA CAVERNOSO -->
+    <section id="cenotes">
+      <div class="section-label">Módulo 02 — Karst &amp; Espeleología</div>
+      <h2 class="section-title">Cenotes y Sistema Cavernoso</h2>
+      <p class="section-sub">Registro de cenotes en el área metropolitana de Mérida. Datos de profundidad, tipo, estado y conexiones hidrogeológicas.</p>
+      <div class="cenotes-layout">
+        <canvas id="cenotes-canvas"></canvas>
+        <div class="cenotes-list" id="cenotes-list"></div>
+      </div>
+    </section>
+
+    <!-- HIDROGEOLOGÍA INTERACTIVA -->
+    <section id="hidrogeologia">
+      <div class="section-label">Módulo 03 — Ciencias Hídricas</div>
+      <h2 class="section-title">Hidrogeología Interactiva</h2>
+      <p class="section-sub">Sistema acuífero de Yucatán: movimiento del agua subterránea, zonas de recarga, descarga y vulnerabilidad.</p>
+      <div class="hydro-layout">
+        <canvas id="hydro-canvas"></canvas>
+        <div class="hydro-info">
+          <div class="hydro-stat-card reveal">
+            <div class="hydro-stat-title">💧 Nivel Freático Promedio</div>
+            <div class="hydro-stat-value">12 <span class="hydro-stat-unit">m.s.n.m.</span></div>
+            <div class="hydro-stat-desc">Profundidad media del nivel freático en Mérida. Varía entre 8 y 18 metros.</div>
+          </div>
+          <div class="hydro-stat-card reveal">
+            <div class="hydro-stat-title">🌧️ Recarga Anual del Acuífero</div>
+            <div class="hydro-stat-value">1,200 <span class="hydro-stat-unit">mm/año</span></div>
+            <div class="hydro-stat-desc">Precipitación media anual que infiltra directamente al acuífero kárstico.</div>
+          </div>
+          <div class="hydro-stat-card reveal">
+            <div class="hydro-stat-title">➡️ Velocidad de Flujo Subterráneo</div>
+            <div class="hydro-stat-value">35 <span class="hydro-stat-unit">m/día</span></div>
+            <div class="hydro-stat-desc">Velocidad de flujo estimada en conductos kársticos. Alta conectividad hidráulica.</div>
+          </div>
+          <div class="hydro-stat-card reveal">
+            <div class="hydro-stat-title">☣️ Vulnerabilidad a Contaminación</div>
+            <div class="hydro-stat-value" style="color:var(--col-danger);">ALTA</div>
+            <div class="hydro-stat-desc">La alta permeabilidad del karst permite infiltración rápida de contaminantes superficiales.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORIA GEOLÓGICA DE YUCATÁN -->
+    <section id="historia">
+      <div class="section-label">Módulo 04 — Geología Histórica</div>
+      <h2 class="section-title">Historia Geológica de Yucatán</h2>
+      <p class="section-sub">Evolución geológica de la Península de Yucatán, desde su formación marina hasta el sistema kárstico actual.</p>
+      <div class="timeline" id="geology-timeline"></div>
+    </section>
+
+    <!-- RIESGOS GEOLÓGICOS URBANOS + PROTOCOLO DE MITIGACIÓN -->
+    <section id="riesgos">
+      <div class="section-label">Módulo 05 — Gestión de Riesgos</div>
+      <h2 class="section-title">Riesgos Geológicos Urbanos</h2>
+      <p class="section-sub">Amenazas geológicas en Mérida: hundimientos, colapsos, inundaciones y cavidades subterráneas.</p>
+      <div class="risks-grid" id="risks-grid"></div>
+
+      <!-- Protocolo de mitigación -->
+      <div class="mitigation-block reveal">
+        <div class="section-label" style="margin-bottom:18px;">Protocolos de Mitigación</div>
+        <div class="mitigation-grid">
+          <div class="mitigation-card">
+            <div class="mitigation-title">🔍 Estudio Geotécnico Previo</div>
+            <div class="mitigation-desc">Toda construcción debe contar con estudio de mecánica de suelos, con perforación mínima a 10m de profundidad o hasta roca firme.</div>
+          </div>
+          <div class="mitigation-card">
+            <div class="mitigation-title">🛰️ Tomografía Eléctrica</div>
+            <div class="mitigation-desc">Detección de cavidades mediante resistividad eléctrica o GPR antes de cimentar en zonas de riesgo medio o alto.</div>
+          </div>
+          <div class="mitigation-card">
+            <div class="mitigation-title">🏗️ Cimentación Profunda</div>
+            <div class="mitigation-desc">Pilotes hasta roca sana en zonas con cavidades confirmadas. Evitar losas en zonas de alto riesgo kárstico.</div>
+          </div>
+          <div class="mitigation-card">
+            <div class="mitigation-title">💧 Monitoreo Freático</div>
+            <div class="mitigation-desc">Instalación de piezómetros en proyectos de gran escala para monitorear fluctuaciones del nivel freático durante construcción.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BOTÓN FLOTANTE ÍNDICE -->
+  <a href="INDICE.html" class="btn-indice">
+    <span class="icon">🏠</span>
+    <span>INDICE</span>
+  </a>
+
+  <script>
+  /* ================================================================
+     DATOS — COLONIAS REALISTAS (sin nombres genéricos)
+  ================================================================ */
+  const COLONIAS_DATA = [
+    { name:"Altabrisa",            zone:"norte",   risk:"alto",  riskVal:82, soil:"Caliza superficial + relleno", rockDepth:"0.3–1.5m", freatic:"8m",  cavities:true,  flood:"medio", capacity:"18 t/m²", foundation:"Pilotes en roca / Losa compensada",   desc:"Zona con alta densidad de fracturas kársticas." },
+    { name:"Montebello",           zone:"norte",   risk:"alto",  riskVal:79, soil:"Sascab + caliza blanda",      rockDepth:"0.5–2m",   freatic:"9m",  cavities:true,  flood:"bajo",  capacity:"20 t/m²", foundation:"Cimentación profunda",    desc:"Cavidades confirmadas por tomografía." },
+    { name:"Dzityá",               zone:"norte",   risk:"alto",  riskVal:88, soil:"Roca caliza aflorante",       rockDepth:"0–0.5m",   freatic:"7m",  cavities:true,  flood:"bajo",  capacity:"28 t/m²", foundation:"Losa sobre roca / Exploración previa",  desc:"Alta vulnerabilidad al acuífero. Cenotes activos." },
+    { name:"Cholul",               zone:"norte",   risk:"alto",  riskVal:75, soil:"Caliza karstificada",         rockDepth:"0.8–2m",   freatic:"9m",  cavities:true,  flood:"bajo",  capacity:"22 t/m²", foundation:"Pilotes cortos + revisión GPR",          desc:"Anillo de cenotes. Fracturamiento intenso." },
+    { name:"Cocoyoles",            zone:"norte",   risk:"medio", riskVal:58, soil:"Arcilla limosa + sascab",     rockDepth:"1.5–3m",   freatic:"11m", cavities:false, flood:"bajo",  capacity:"14 t/m²", foundation:"Losa reforzada",                        desc:"Suelo de mediana resistencia." },
+    { name:"Centro Histórico",     zone:"centro",  risk:"medio", riskVal:61, soil:"Relleno urbano + caliza",     rockDepth:"1–3m",     freatic:"12m", cavities:true,  flood:"medio", capacity:"16 t/m²", foundation:"Consolidación de existentes",             desc:"Relleno histórico, cenote Santa Ana conocido." },
+    { name:"García Ginerés",       zone:"centro",  risk:"bajo",  riskVal:32, soil:"Arcilla arenosa + sascab",    rockDepth:"2–4m",     freatic:"13m", cavities:false, flood:"bajo",  capacity:"12 t/m²", foundation:"Zapatas aisladas",                      desc:"Buen comportamiento sísmico histórico." },
+    { name:"Kanasín",              zone:"oriente", risk:"medio", riskVal:56, soil:"Caliza karstificada",         rockDepth:"1–2.5m",   freatic:"11m", cavities:true,  flood:"bajo",  capacity:"19 t/m²", foundation:"Exploración previa obligatoria",        desc:"Zona kárstica activa. Varios cenotes." },
+    { name:"Caucel",               zone:"sur",     risk:"medio", riskVal:42, soil:"Sascab + caliza",             rockDepth:"1.5–3m",   freatic:"14m", cavities:false, flood:"bajo",  capacity:"14 t/m²", foundation:"Losa o zapatas reforzadas",               desc:"Zona de crecimiento urbano. Suelo variable." },
+    { name:"Dzibilchaltún",        zone:"poniente",risk:"alto",  riskVal:78, soil:"Caliza karstificada",         rockDepth:"0–1m",     freatic:"8m",  cavities:true,  flood:"bajo",  capacity:"24 t/m²", foundation:"Estudio obligatorio — zona arqueológica", desc:"Zona arqueológica con cenote famoso." },
+    { name:"Itzimná",              zone:"centro",  risk:"medio", riskVal:48, soil:"Sascab fino + arcilla",       rockDepth:"2–3.5m",   freatic:"12m", cavities:false, flood:"bajo",  capacity:"13 t/m²", foundation:"Zapatas corridas",                     desc:"Residencial de bajo-medio riesgo." },
+    { name:"Chuburná",             zone:"centro",  risk:"medio", riskVal:55, soil:"Arcilla limosa",              rockDepth:"2–4m",     freatic:"13m", cavities:false, flood:"medio", capacity:"11 t/m²", foundation:"Losa de cimentación",                     desc:"Zona con propensión a encharcamiento." },
+    { name:"Francisco de Montejo", zone:"centro",  risk:"medio", riskVal:45, soil:"Sascab + caliza",             rockDepth:"1–2.5m",   freatic:"12m", cavities:false, flood:"bajo",  capacity:"15 t/m²", foundation:"Zapatas o losa",                          desc:"Zona norte-centro. Ligero fracturamiento." },
+    { name:"Pensiones",            zone:"centro",  risk:"medio", riskVal:50, soil:"Arcilla + caliza blanda",     rockDepth:"2–4m",     freatic:"12m", cavities:false, flood:"bajo",  capacity:"13 t/m²", foundation:"Zapatas corridas reforzadas",              desc:"Zona central clásica." },
+    { name:"Jardines de Mérida",   zone:"centro",  risk:"bajo",  riskVal:30, soil:"Sascab + arcilla",            rockDepth:"2.5–4m",   freatic:"13m", cavities:false, flood:"bajo",  capacity:"13 t/m²", foundation:"Zapatas o losa corrida",                  desc:"Colonia tradicional." },
+    { name:"Bojórquez",            zone:"sur",     risk:"bajo",  riskVal:30, soil:"Arcilla plástica",            rockDepth:"3–5m",     freatic:"15m", cavities:false, flood:"alto",  capacity:"10 t/m²", foundation:"Losa flotante / pilotes cortos",           desc:"Zona de antigua laguna." },
+    { name:"San José Tecoh",       zone:"sur",     risk:"bajo",  riskVal:25, soil:"Arcilla limosa compactada",   rockDepth:"3–6m",     freatic:"16m", cavities:false, flood:"medio", capacity:"11 t/m²", foundation:"Zapatas corridas",                        desc:"Subsuelo arcilloso regular." },
+    { name:"Sambulá",              zone:"sur",     risk:"bajo",  riskVal:22, soil:"Limo arcilloso",              rockDepth:"4–6m",     freatic:"16m", cavities:false, flood:"bajo",  capacity:"10 t/m²", foundation:"Zapatas convencionales",                  desc:"Zona suburbana sur. Riesgo mínimo." },
+    { name:"Vergel",               zone:"oriente", risk:"bajo",  riskVal:36, soil:"Arcilla + sascab",            rockDepth:"2–4m",     freatic:"13m", cavities:false, flood:"bajo",  capacity:"12 t/m²", foundation:"Zapatas corridas",                        desc:"Residencial estable." },
+    { name:"Opichén",              zone:"poniente",risk:"medio", riskVal:53, soil:"Caliza karstificada",         rockDepth:"0.8–2m",   freatic:"12m", cavities:true,  flood:"bajo",  capacity:"18 t/m²", foundation:"Pilotes cortos / losa sobre roca",        desc:"Karstificación moderada. Cenotes menores." },
+    { name:"Ciudad Industrial",    zone:"poniente",risk:"bajo",  riskVal:38, soil:"Sascab compactado",           rockDepth:"2–4m",     freatic:"14m", cavities:false, flood:"bajo",  capacity:"14 t/m²", foundation:"Zapatas o losa según carga",              desc:"Zona industrial planificada." },
+  ];
+
+  const CENOTES_DATA = [
+    { name:"X'batún",          depth:12, type:"Semiabierto", status:"Activo",     risk:"medio", hydro:"Alta conexión acuífero",   x:0.35, y:0.25 },
+    { name:"Sambulá",          depth:18, type:"Cueva",       status:"Activo",     risk:"bajo",  hydro:"Conexión moderada",         x:0.55, y:0.60 },
+    { name:"Sactún",           depth:28, type:"Abierto",     status:"Activo",     risk:"bajo",  hydro:"Alta conexión",             x:0.28, y:0.45 },
+    { name:"San Ignacio",      depth:9,  type:"Semiabierto", status:"Vigilancia", risk:"alto",  hydro:"Conexión directa",          x:0.68, y:0.30 },
+    { name:"Chelentún",        depth:22, type:"Cueva",       status:"Activo",     risk:"medio", hydro:"Conexión moderada",         x:0.45, y:0.70 },
+    { name:"Noc-Bec",          depth:35, type:"Cenote azul", status:"Activo",     risk:"bajo",  hydro:"Muy alta conexión",         x:0.20, y:0.35 },
+    { name:"Pomuch",           depth:14, type:"Semiabierto", status:"Vigilancia", risk:"medio", hydro:"Conexión moderada",         x:0.75, y:0.55 },
+    { name:"Pucté",            depth:7,  type:"Semiabierto", status:"Riesgo",     risk:"alto",  hydro:"Conexión directa",          x:0.60, y:0.20 },
+    { name:"Dzibilchaltún",    depth:45, type:"Cenote azul", status:"Activo",     risk:"bajo",  hydro:"Muy alta conexión",         x:0.30, y:0.15 },
+    { name:"Xlacah",           depth:44, type:"Cenote azul", status:"Activo",     risk:"bajo",  hydro:"Muy alta conexión",         x:0.25, y:0.18 },
+    { name:"Kolomché",         depth:19, type:"Semiabierto", status:"Vigilancia", risk:"medio", hydro:"Alta conexión",             x:0.15, y:0.60 },
+    { name:"Xtobo",            depth:31, type:"Abierto",     status:"Activo",     risk:"bajo",  hydro:"Alta conexión",             x:0.50, y:0.40 },
+    { name:"Holtún",           depth:26, type:"Abierto",     status:"Activo",     risk:"bajo",  hydro:"Alta conexión",             x:0.38, y:0.78 },
+  ];
+
+  const GEO_EVENTS = [
+    { age:"~66 millones de años",      title:"Impacto del Meteorito Chicxulub",      desc:"Asteroide de ~12 km impactó en la costa norte. Cráter de 180 km, causó extinción masiva. El impacto generó el anillo de cenotes visible hoy.", badge:"CRETÁCICO TARDÍO — K-Pg BOUNDARY" },
+    { age:"66 – 34 millones de años",  title:"Formación de la Plataforma Calcárea", desc:"Depósitos de carbonatos marinos. Acumulación de calizas de gran espesor (hasta 3,000 m). La Península emerge como plataforma calcárea.", badge:"PALEÓGENO — EOCENO" },
+    { age:"34 – 5 millones de años",   title:"Disolución Kárstica Inicial",         desc:"Agua meteórica disuelve caliza formando conductos. Fluctuaciones del nivel del mar aceleraron la disolución durante el Neógeno.", badge:"NEÓGENO — MIOCENO/PLIOCENO" },
+    { age:"2.6 Ma – 11,700 años",      title:"Glaciaciones y Formación de Cenotes", desc:"Bajada del nivel marino (hasta 120 m). Conductos kársticos quedaron en zona vadosa y colapsaron formando cenotes.", badge:"PLEISTOCENO — CUATERNARIO" },
+    { age:"11,700 años – Presente",    title:"Sistema Kárstico Moderno",            desc:"Acuífero somero a 8–20 m, cenotes interconectados en red. Urbanización de Mérida presiona el sistema geológico.", badge:"HOLOCENO — PRESENTE" },
+  ];
+
+  const RISKS_DATA = [
+    { icon:"🕳️", title:"Colapsos Kársticos",         level:80, color:"#c94040", desc:"El techo de cavidades puede colapsar bajo carga. Zona norte mayor concentración." },
+    { icon:"📉", title:"Hundimientos Diferenciales",  level:65, color:"#c98030", desc:"Asentamientos no uniformes por disolución de caliza o compresión de arcillas." },
+    { icon:"💧", title:"Inundaciones Subterráneas",   level:55, color:"#c98030", desc:"Elevación del nivel freático durante lluvias. Afecta sótanos." },
+    { icon:"🌊", title:"Inundación Superficial",      level:50, color:"#3a8fc9", desc:"Planicie yucateca concentra agua en zonas bajas. Sur y oriente vulnerables." },
+    { icon:"🏚️", title:"Riesgo Estructural Urbano",   level:70, color:"#c94040", desc:"Edificaciones sin estudio sobre subsuelo variable. Asentamientos imprevistos." },
+    { icon:"☣️", title:"Contaminación del Acuífero", level:75, color:"#c94040", desc:"Alta permeabilidad del karst permite contaminantes alcancen rápidamente el acuífero." },
+  ];
+
+  /* ================================================================
+     RENDER COLONIAS
+  ================================================================ */
+  function renderColonies() {
+    const grid = document.getElementById('colony-grid');
+    document.getElementById('colony-total').textContent = COLONIAS_DATA.length;
+    grid.innerHTML = COLONIAS_DATA.map((c, i) => {
+      const riskColor = c.risk === 'alto' ? 'var(--col-danger)' : c.risk === 'medio' ? 'var(--col-warn)' : 'var(--col-ok)';
+      const floodColor = c.flood === 'alto' ? 'var(--col-danger)' : c.flood === 'medio' ? 'var(--col-warn)' : 'var(--col-ok)';
+      const cavDot = c.cavities ? '<div class="cavity-dot active"></div><span>Cavidades</span>' : '<div class="cavity-dot none"></div><span>Sin cavidades</span>';
+      return `<div class="colony-card" data-index="${i}" data-risk="${c.risk}" data-zone="${c.zone}" data-name="${c.name.toLowerCase()}" onclick="openColonyModal(${i})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div><div class="colony-name">${c.name}</div><div class="colony-zone">ZONA ${c.zone.toUpperCase()} · ${c.rockDepth}</div></div>
+          <span style="background:${riskColor}20;color:${riskColor};border:1px solid ${riskColor}40;border-radius:4px;padding:2px 8px;font-size:9px;">${c.risk.toUpperCase()}</span>
+        </div>
+        <div class="colony-risk-bar"><span class="colony-risk-label">RIESGO</span><div class="colony-risk-track"><div class="colony-risk-fill" style="width:${c.riskVal}%;background:${riskColor};"></div></div><span class="colony-risk-value" style="color:${riskColor};">${c.riskVal}%</span></div>
+        <div class="colony-risk-bar"><span class="colony-risk-label">FREÁTICO</span><div class="colony-risk-track"><div class="colony-risk-fill" style="width:${Math.max(20,100-parseInt(c.freatic)*5)}%;background:var(--col-aquifer);"></div></div><span class="colony-risk-value" style="color:var(--col-aquifer);">${c.freatic}</span></div>
+        <div class="colony-risk-bar"><span class="colony-risk-label">INUND.</span><div class="colony-risk-track"><div class="colony-risk-fill" style="width:${c.flood==='alto'?80:c.flood==='medio'?45:15}%;background:${floodColor};"></div></div><span class="colony-risk-value" style="color:${floodColor};">${c.flood.toUpperCase()}</span></div>
+        <div class="colony-footer"><span class="colony-foundation">⚙ ${c.foundation.substring(0,28)}…</span><div class="colony-cavities">${cavDot}</div></div>
+      </div>`;
+    }).join('');
+    updateColonyCount();
+  }
+
+  function filterColonies() {
+    const search = document.getElementById('colony-search').value.toLowerCase();
+    const riskF = document.getElementById('risk-filter').value;
+    const zoneF = document.getElementById('zone-filter').value;
+    let showing = 0;
+    document.querySelectorAll('.colony-card').forEach(el => {
+      const visible = el.dataset.name.includes(search) && (!riskF || el.dataset.risk === riskF) && (!zoneF || el.dataset.zone === zoneF);
+      el.style.display = visible ? '' : 'none';
+      if (visible) showing++;
+    });
+    document.getElementById('colony-showing').textContent = showing;
+  }
+  function updateColonyCount() { document.getElementById('colony-showing').textContent = document.querySelectorAll('.colony-card:not([style*="display: none"])').length; }
+  function openColonyModal(i) {
+    const c = COLONIAS_DATA[i];
+    const riskColor = c.risk === 'alto' ? 'var(--col-danger)' : c.risk === 'medio' ? 'var(--col-warn)' : 'var(--col-ok)';
+    document.getElementById('modal-content').innerHTML = `<div class="modal-title">${c.name}</div><div class="modal-sub">ZONA ${c.zone.toUpperCase()}</div><div class="modal-grid">
+      <div class="modal-metric"><div class="modal-metric-label">Tipo de Suelo</div><div class="modal-metric-value">${c.soil}</div></div>
+      <div class="modal-metric"><div class="modal-metric-label">Prof. Roca</div><div class="modal-metric-value">${c.rockDepth}</div></div>
+      <div class="modal-metric"><div class="modal-metric-label">Nivel Freático</div><div class="modal-metric-value" style="color:var(--col-aquifer);">${c.freatic}</div></div>
+      <div class="modal-metric"><div class="modal-metric-label">Capacidad Carga</div><div class="modal-metric-value">${c.capacity}</div></div>
+      <div class="modal-metric"><div class="modal-metric-label">Riesgo</div><div class="modal-metric-value" style="color:${riskColor};">${c.risk.toUpperCase()} (${c.riskVal}%)</div></div>
+      <div class="modal-metric"><div class="modal-metric-label">Cavidades</div><div class="modal-metric-value">${c.cavities?'PRESENCIA':'NO DETECTADAS'}</div></div>
+      <div class="modal-metric"><div class="modal-metric-label">Inundación</div><div class="modal-metric-value">${c.flood.toUpperCase()}</div></div>
+      <div class="modal-metric"><div class="modal-metric-label">Cimentación Rec.</div><div class="modal-metric-value" style="font-size:12px;">${c.foundation}</div></div>
+    </div><div class="modal-rec"><strong>Notas</strong>${c.desc}</div>`;
+    document.getElementById('colony-modal').classList.add('open');
+  }
+  function closeModal() { document.getElementById('colony-modal').classList.remove('open'); }
+
+  /* ================================================================
+     RENDER TIMELINE
+  ================================================================ */
+  function renderTimeline() {
+    document.getElementById('geology-timeline').innerHTML = GEO_EVENTS.map((e,i) => `
+      <div class="timeline-event" style="transition-delay:${i*0.1}s">
+        <div class="timeline-dot"></div><div class="timeline-age">${e.age}</div>
+        <div class="timeline-title">${e.title}</div><div class="timeline-desc">${e.desc}</div>
+        <div class="timeline-badge">${e.badge}</div>
+      </div>`).join('');
+  }
+
+  /* ================================================================
+     RENDER RIESGOS
+  ================================================================ */
+  function renderRisks() {
+    document.getElementById('risks-grid').innerHTML = RISKS_DATA.map(r => `
+      <div class="risk-card reveal"><span class="risk-icon">${r.icon}</span>
+        <div class="risk-title">${r.title}</div><div class="risk-desc">${r.desc}</div>
+        <div class="risk-level"><span class="risk-level-label">NIVEL</span>
+          <div class="risk-level-bar"><div class="risk-level-fill" style="width:${r.level}%;background:${r.color};"></div></div>
+          <span style="font-family:monospace;font-size:10px;color:${r.color};">${r.level}%</span>
+        </div>
+      </div>`).join('');
+  }
+
+  /* ================================================================
+     CANVAS CENOTES
+  ================================================================ */
+  function initCenotesCanvas() {
+    const canvas = document.getElementById('cenotes-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h;
+    function resize() { w = canvas.offsetWidth; h = canvas.offsetHeight; canvas.width = w; canvas.height = h; }
+    window.addEventListener('resize', resize);
+    resize();
+    function draw() {
+      ctx.fillStyle = '#0a0d10'; ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle = 'rgba(58,143,201,0.1)'; ctx.lineWidth = 1;
+      for(let x=0;x<w;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+      for(let y=0;y<h;y+=50){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+      CENOTES_DATA.forEach(c => {
+        const x = c.x*w, y = c.y*h;
+        const col = c.risk === 'alto' ? '#c94040' : c.risk === 'medio' ? '#c98030' : '#3a8fc9';
+        ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fillStyle = col+'80'; ctx.fill();
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fillStyle = col; ctx.fill();
+        ctx.fillStyle = 'rgba(200,190,170,0.8)'; ctx.font = '8px monospace'; ctx.fillText(c.name,x+8,y+3);
+      });
+      ctx.fillStyle = 'rgba(200,169,110,0.5)'; ctx.font = 'bold 10px monospace'; ctx.fillText('MAPA DE CENOTES — ZONA METROPOLITANA',10,20);
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  /* ================================================================
+     CANVAS HIDROGEOLOGÍA
+  ================================================================ */
+  function initHydroCanvas() {
+    const canvas = document.getElementById('hydro-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, t=0;
+    function resize() { w = canvas.offsetWidth; h = canvas.offsetHeight; canvas.width = w; canvas.height = h; }
+    window.addEventListener('resize', resize);
+    resize();
+    function draw() {
+      ctx.fillStyle = '#0a0b0d'; ctx.fillRect(0,0,w,h);
+      const layers = [['#8b6538',0.1,'SUELO'],['#7a5830',0.18,'CALIZA BLANDA'],['#5a4030',0.32,'CALIZA KARST'],['#3a5040',0.50,'ZONA SATURADA'],['#0d3050',0.70,'ACUÍFERO']];
+      layers.forEach(([col,y,label])=>{ ctx.fillStyle=col; ctx.fillRect(0,y*h,w,0.08*h); ctx.fillStyle='rgba(200,190,170,0.4)'; ctx.font='8px monospace'; ctx.fillText(label,10,y*h+12); });
+      const fY = h*0.55;
+      ctx.beginPath();
+      for(let x=0;x<=w;x+=5) ctx.lineTo(x, fY+Math.sin(x*0.02+t)*5);
+      ctx.strokeStyle='rgba(58,143,201,0.9)'; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle='rgba(58,143,201,0.7)'; ctx.font='bold 9px monospace'; ctx.fillText('NIVEL FREÁTICO',10,fY-6);
+      for(let i=0;i<12;i++){ let x=(i*70+t*15)%(w+30); ctx.beginPath(); ctx.moveTo(x, h*0.7); ctx.lineTo(x+8, h*0.7-6); ctx.strokeStyle='rgba(58,143,201,0.5)'; ctx.lineWidth=1.5; ctx.stroke(); }
+      t+=0.02;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  /* ================================================================
+     CENOTES LIST
+  ================================================================ */
+  function renderCenotesList() {
+    const list = document.getElementById('cenotes-list');
+    list.innerHTML = CENOTES_DATA.map(c => `<div class="cenote-item"><div class="cenote-item-name">${c.name}</div><div class="cenote-item-meta"><span>${c.type}</span><span>${c.depth}m</span><span>${c.status}</span></div><div style="font-size:9px;color:var(--col-text2);">${c.hydro}</div></div>`).join('');
+  }
+
+  /* ================================================================
+     FONDO DE PARTÍCULAS
+  ================================================================ */
+  (function bg() {
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let w,h, particles=[];
+    function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+    function init(){ particles = []; for(let i=0;i<200;i++) particles.push({ x:Math.random()*w, y:Math.random()*h, r:Math.random()*1.5, vx:(Math.random()-0.5)*0.2, vy:(Math.random()-0.5)*0.2, col:Math.random()>0.6?'#3a8fc9':'#8b6538', a:Math.random()*0.3+0.1 }); }
+    function draw() { ctx.clearRect(0,0,w,h); particles.forEach(p=>{ ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=p.col+Math.round(p.a*255).toString(16).padStart(2,'0'); ctx.fill(); p.x+=p.vx; p.y+=p.vy; if(p.x<0)p.x=w; if(p.x>w)p.x=0; if(p.y<0)p.y=h; if(p.y>h)p.y=0; }); requestAnimationFrame(draw); }
+    window.addEventListener('resize', ()=>{ resize(); init(); });
+    resize(); init(); draw();
+  })();
+
+  /* ================================================================
+     SCROLL ANIMATIONS
+  ================================================================ */
+  function initScrollAnimations() {
+    const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold:0.1 });
+    document.querySelectorAll('.reveal,.timeline-event').forEach(el=>obs.observe(el));
+  }
+
+  /* ================================================================
+     INICIALIZACIÓN
+  ================================================================ */
+  document.addEventListener('DOMContentLoaded', () => {
+    renderColonies();
+    renderTimeline();
+    renderRisks();
+    renderCenotesList();
+    initCenotesCanvas();
+    initHydroCanvas();
+    setTimeout(initScrollAnimations, 200);
+  });
+  document.getElementById('colony-modal').addEventListener('click',e=>{if(e.target===document.getElementById('colony-modal')) closeModal();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') closeModal();});
+  </script>
+</body>
+</html>
